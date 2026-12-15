@@ -122,6 +122,8 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
 .haspub{padding-bottom:156px}
 .haspub .toast{bottom:156px}
 .busy{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sand);border-radius:12px;padding:10px 12px;font-weight:600}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:480px){.inl{grid-template-columns:minmax(0,1fr)}}
 .steps{margin:12px 0 0;padding-left:22px;font-size:15px}
 .steps li{margin-bottom:8px}
 .cr{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -196,8 +198,10 @@ function drawConnect() {
   const again = S.me.gh;
   app.innerHTML = `<form class="card login" id="gf" style="max-width:560px;margin-top:20px"><h1>${again ? 'Новый ключ и пароль' : 'Подключить панель'}</h1>
   <p class="mut">Делается один раз, владельцем аккаунта GitHub. Ключ даёт панели право сохранять машины и рейсы. Больше ни к чему доступа у него нет.</p>
-  <ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens/new?name=taksi-komfort&description=Taksi+Komfort+panel&expires_in=366&contents=write" target="_blank" rel="noopener">Откройте создание ключа на GitHub</a> и войдите в свой аккаунт. GitHub попросит подтвердить вход кодом из почты.</li><li>Repository access: выберите <b>Only select repositories</b>, в списке — <b>taksi-komfort-data</b>. Только его.</li><li>Permissions: у строки <b>Contents</b> должно стоять <b>Read and write</b>.</li><li>Нажмите <b>Generate token</b>, скопируйте ключ и вставьте сюда.</li></ol>
-  <label for="g1">Ключ GitHub</label><input id="g1" type="password" autocomplete="off" required><label for="g2">Логин для входа в панель</label><input id="g2" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="g3">Пароль</label><input id="g3" type="password" autocomplete="new-password" minlength="12" required><p class="mut">Не короче 12 символов, лучше три-четыре слова подряд. Ключ хранится в открытом репозитории зашифрованным, и защищает его только этот пароль.</p>
+  <ol class="steps"><li><a href="https://github.com/settings/personal-access-tokens/new?name=taksi-komfort&description=Taksi+Komfort+panel&expires_in=365&contents=write" target="_blank" rel="noopener">Откройте создание ключа на GitHub</a> и войдите в свой аккаунт. GitHub попросит подтвердить вход кодом из почты.</li><li>Repository access: выберите <b>Only select repositories</b>, в списке — <b>taksi-komfort-data</b>. Только его.</li><li>Permissions: у строки <b>Contents</b> должно стоять <b>Read and write</b>.</li><li>Нажмите <b>Generate token</b>, скопируйте ключ и вставьте сюда.</li></ol>
+  <label for="g1">1. Ключ GitHub</label><div class="inl"><input id="g1" type="password" autocomplete="off" required><button type="button" class="b y" data-a="gpaste">Вставить ключ</button></div>
+  <label for="g2">2. Логин для входа в панель</label><input id="g2" autocomplete="username" autocapitalize="none" spellcheck="false" value="husraf" required>
+  <label for="g3">3. Пароль</label><div class="inl"><input id="g3" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="12" required><button type="button" class="b y" data-a="ggen">Придумать пароль</button></div><p class="mut" id="gn">Можно и свой, от 12 символов. Сохраните логин и пароль: восстановить их нельзя.</p><button type="button" class="b sm" data-a="gsave" id="gs" hidden>Скопировать логин и пароль</button>
   <p class="msg" id="lm" role="alert"></p><button class="b r full" type="submit">Подключить</button><button type="button" class="b full" data-a="back" style="margin-top:8px">Назад</button></form>`;
 }
 
@@ -318,6 +322,7 @@ async function usersSheet() {
 }
 /* Опасное действие: вторым нажатием по той же кнопке */
 function sure(b, q) { if (b.dataset.sure) return true; b.dataset.sure = 1; const t = b.textContent; b.textContent = q; b.classList.add('r'); setTimeout(() => { if (b.isConnected) { b.textContent = t; b.classList.remove('r'); delete b.dataset.sure; } }, 4000); return false; }
+const v0 = id => $(id).value.trim();
 const findBk = id => S.d.inbox.concat(...S.d.day.flat().map(t => t.bk)).find(b => b.id === id);
 
 /* ---------- события ---------- */
@@ -338,6 +343,9 @@ document.addEventListener('click', async e => {
   if (a === 'close') dlg.close();
   else if (a === 'connect') drawConnect();
   else if (a === 'back') drawLogin();
+  else if (a === 'gpaste') { let x = ''; try { x = (await navigator.clipboard.readText()).trim(); } catch (er) { $('g1').focus(); $('lm').textContent = 'Браузер не дал прочитать скопированное. Щёлкните в поле ключа и нажмите Cmd+V (на Windows Ctrl+V).'; return; } if (/^github_pat_\w{20,}$/.test(x)) { $('g1').value = x; $('lm').textContent = ''; toast('Ключ вставлен'); } else $('lm').textContent = 'Скопирован не ключ. На вкладке GitHub нажмите значок из двух квадратиков и вернитесь сюда.'; }
+  else if (a === 'ggen') { const A = 'abcdefghjkmnpqrstuvwxyz23456789', o = []; while (o.length < 16) for (const c of crypto.getRandomValues(new Uint8Array(32))) if (c < 248 && o.length < 16) o.push(A[c % 31]); $('g3').value = o.join('').match(/.{4}/g).join('-'); $('gs').hidden = false; $('gn').textContent = 'Сохраните логин и пароль прямо сейчас: восстановить их нельзя.'; }
+  else if (a === 'gsave') { try { await navigator.clipboard.writeText('Панель «Такси Комфорт»\n' + location.href.split('#')[0] + '\nЛогин: ' + v0('g2') + '\nПароль: ' + $('g3').value); b.textContent = 'Скопировано, вставьте в заметки'; } catch (er) { $('g3').select(); toast('Скопируйте пароль вручную'); } }
   else if (a === 'publish') { b.disabled = true; b.textContent = 'Выкладываю…'; const r = await call('publish'); b.disabled = false; b.textContent = 'Выложить'; await load(true); toast(r.ok ? (r.skipped ? 'Выложено, но часть правок не подошла: рейс или машину уже поменяли' : 'Готово. На сайте появится через 1–2 минуты') : err(r)); }
   else if (a === 'discard') { if (sure(b, 'Точно отменить?')) { await call('discard'); await load(true); toast('Правки отменены'); } }
   else if (a === 'reset') { TK.resetDemo(); location.reload(); }
