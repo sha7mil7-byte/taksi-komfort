@@ -484,6 +484,7 @@ async function submit(btn){
 document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;renderBooking()}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#book .seat');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&P&&!S.done&&!/INPUT/.test(document.activeElement.tagName)&&await refresh())renderBooking()});
+setInterval(async()=>{if(!document.hidden&&P&&!S.done&&!/INPUT/.test((document.activeElement||{}).tagName)&&await refresh())renderBooking()},120000);
 (async()=>{const r=await call('pub');
   if(!r.ok){$('trips').innerHTML='<p class="gone">Расписание сейчас не загрузилось. Позвоните или напишите нам, запишем сразу.</p>';$('book').innerHTML='<div class="pbody"><h3 style="font-size:22px">Запишем по телефону</h3><div class="send"><a class="btn wa" href="https://wa.me/79375882939" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn o" href="tel:+79375882939">+7 937 588-29-39</a></div></div>';return}
   P=r;S.date=P.now.date;ensureTime();renderStatic();renderBooking();

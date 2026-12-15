@@ -1,2 +1,2 @@
-// 'server' — сайт на хостинге с PHP (данные общие для всех). 'demo' — показ: данные только в этом браузере.
-window.TK_MODE = 'demo';
+// github — данные в репозитории GitHub, сервер не нужен (см. core.js)
+window.TK_MODE = 'github';
