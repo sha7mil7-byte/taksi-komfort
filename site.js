@@ -80,7 +80,7 @@ function renderPanel(){
   ${seat?`<div class="cab"><div>${cabin({rows:t.rows,dark:t.dark,name:'машины'},new Set(t.taken),sel,{k:'b'})}</div><div><div class="sum">${sel.length?'Ваши места: <b>'+sel.join(', ')+'</b>':'<span class="pick">Нажмите на свободное кресло</span>'}<br>Свободно ${t.free}</div></div></div>`
    :parcel?'<p style="margin:0">Диспетчер договорится с вами, откуда забрать посылку и кому передать.</p>':`<label>Сколько человек</label><div class="cnt"><button type="button" data-n="-1" aria-label="Меньше">−</button><b>${S.n}</b><button type="button" data-n="1" aria-label="Больше">+</button></div>`}
   ${parcel?'':'<div class="opts"><label class="ck"><input type="checkbox" id="fKid"> Нужно детское кресло</label><label class="ck"><input type="checkbox" id="fBag"> Большой багаж</label></div>'}
-  <button class="btn r go" id="go" type="button" ${seat&&!sel.length?'disabled':''}>${seat&&!sel.length?'Сначала выберите кресло':'Отправить заявку'}</button><div class="err" id="err" role="alert"></div><p class="paynote">Сайт не спрашивает и не хранит ваши имя и телефон. Без предоплаты: платите водителю в поездке.</p></div>`;
+  <button class="btn r go" id="go" type="button" ${seat&&!sel.length?'disabled':''}>${seat&&!sel.length?'Сначала выберите кресло':'Составить заявку'}</button><div class="err" id="err" role="alert"></div><p class="paynote">Сайт не спрашивает и не хранит ваши имя и телефон. Без предоплаты: платите водителю в поездке.</p></div>`;
   for(const id in kc)if($(id))$(id).checked=kc[id];
   updBar();
 }
