@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Такси Комфорт — бронирование</title>
 <meta name="claude:search" content="Сайт междугороднего такси Лениногорск — Казань: выбор дня и времени рейса, заявка диспетчеру без предоплаты, расписание, автопарк, посылки, контакты. Есть вход для диспетчера: рейсы, машины и заявки. Жёлто-красный стиль, как на вывеске такси.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Montserrat;font-weight:700 900;font-display:swap;src:url(mont-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;font-weight:700 900;font-display:swap;src:url(mont-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Golos Text';font-weight:400 700;font-display:swap;src:url(golos-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 700;font-display:swap;src:url(golos-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 /* VOICE a confident regional carrier: loud brand colours, calm premium photography
    IDEA the carrier's yellow-red roadside sign turned into a ticket office with real cars
    PICTURE the white Alphard on an empty Tatarstan highway at golden hour, then the cabin seen from above with every seat
@@ -215,6 +218,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .phones .chips .c-wa{background:#1fa855}
 .phones .chips .c-tg{background:#2aa3e0}
 .gone{font-size:14px;color:var(--g);margin:4px 2px 0}
+.cal{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px 12px}
+.ch{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:4px}
+.ch b{font-family:var(--disp);font-weight:800;font-size:18px}
+.ch button{border:0;background:var(--sand);border-radius:10px;width:44px;height:44px;font-size:26px;line-height:1;font-weight:700}
+.ch button:disabled{opacity:.3;cursor:default}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cw span{text-align:center;font-size:13px;font-weight:600;color:var(--g);padding:4px 0}
+.cd{position:relative;border:2px solid transparent;background:none;border-radius:10px;min-height:44px;padding:0;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cd.we{color:#b8000f}
+.cd:disabled{color:#bab5a7;font-weight:500;cursor:default}
+.cd:not(:disabled):hover{background:var(--sand)}
+.cd.now{border-color:var(--y)}
+.cd[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.cd i{display:block;font-style:normal;font-size:11px;font-weight:600;color:#0b8a3e;line-height:1}
+.cd[aria-pressed=true] i{color:var(--y)}
+.quick{display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+.quick button{border:2px solid var(--line);background:#fff;border-radius:11px;min-height:44px;padding:0 16px;font-weight:700}
+.quick button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff}
+.ways{display:grid;gap:8px;margin-top:14px}
+.way{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:54px;padding:8px 16px;border-radius:12px;border:2px solid var(--k);background:#fff;color:var(--k);text-decoration:none;font-weight:700;text-align:left;width:100%}
+.way small{display:block;font-weight:500;font-size:13px;color:#45433d}
+.way span:last-child{font-size:22px}
+.way.main{background:var(--k);color:#fff}
+.way.main small{color:#d8d3c6}
+.org{width:100%;color:#b9b4a7}
 .trip.nc{grid-template-columns:84px minmax(0,1fr) auto;padding:13px 16px;min-height:62px}
 .trip.nc .t{text-align:left}
 .trip .st{font-weight:600}
@@ -272,7 +300,7 @@ details.dwrap[open]>summary{margin-bottom:18px}
 <header class="top"><div class="wrap">
   <a class="logo" href="#top" aria-label="Такси Комфорт, в начало"><b>ТАКСИ КОМФОРТ</b><i>Л ⇄ К</i></a>
   <nav aria-label="Разделы"><a class="opt" href="#schedule">Расписание</a><a href="#booking">Бронь</a><a class="opt" href="#fleet">Автопарк</a><a class="opt" href="#parcels">Посылки</a><a href="#contacts">Контакты</a></nav>
-  <a class="btn wa" href="https://wa.me/79375882939" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn o" href="tel:+79375882939">Позвонить</a>
   <a class="btn r" href="#booking">Забронировать</a>
 </div></header>
 
@@ -283,7 +311,7 @@ details.dwrap[open]>summary{margin-bottom:18px}
       <span class="tag">Лениногорск ⇄ Казань · каждый день</span>
       <h1>Междугороднее такси на минивэнах</h1>
       <p class="lead">Выберите день и время — диспетчер подтвердит бронь и назовёт цену. Без предоплаты: платите водителю в поездке.</p>
-      <div class="acts"><a class="btn y" href="#booking">Выбрать рейс</a><a class="btn wa" href="https://wa.me/79375882939" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn o" href="tel:+79867129205">+7 986 712-92-05</a></div>
+      <div class="acts"><a class="btn y" href="#booking">Выбрать рейс</a><a class="btn o" href="tel:+79375882939">+7 937 588-29-39</a></div>
     </div>
     <div class="stats">
       <div><b id="stN">17 рейсов</b><span>в день в обе стороны</span></div>
@@ -296,14 +324,14 @@ details.dwrap[open]>summary{margin-bottom:18px}
 
 <section class="book band" id="booking"><div class="wrap">
   <h2>Забронировать поездку</h2>
-  <p class="sub">Три шага: день, время, ваш телефон. Диспетчер позвонит или напишет и подтвердит.</p>
+  <p class="sub">Выберите день и рейс и отправьте готовое сообщение диспетчеру. Он подтвердит бронь и назовёт цену.</p>
   <div class="bgrid">
     <div>
       <div class="seg" id="dir" style="max-width:520px"></div>
-      <div class="days" id="days" aria-label="Дата"></div>
+      <div id="days" aria-label="Дата"></div>
       <div class="seg" id="tmode" aria-label="Как выбрать время"></div>
       <div class="trips" id="trips"></div>
-      <p class="tnote" id="tnote">Машину на рейс назначаем накануне. На трассе бывают задержки: водитель позвонит перед подачей.</p>
+      <p class="tnote" id="tnote">Время московское. Машину на рейс назначаем накануне. На трассе бывают задержки: водитель позвонит перед подачей.</p>
     </div>
     <aside class="panel" id="book" aria-label="Ваша заявка"></aside>
   </div>
@@ -349,148 +377,11 @@ details.dwrap[open]>summary{margin-bottom:18px}
   </div>
 </div></section>
 
-<footer><div class="wrap"><span>Такси Комфорт · Лениногорск ⇄ Казань</span><span><a href="privacy.html">Персональные данные</a> · <a href="admin.html" rel="nofollow">Вход для диспетчера</a></span></div></footer>
-<div class="mbar" id="mbar"><a class="btn y" id="mb1" href="#booking">Забронировать</a><a class="btn wa" id="mb2" href="https://wa.me/79375882939" target="_blank" rel="noopener">WhatsApp</a></div>
+<footer><div class="wrap"><div class="org" id="org">Перевозчик «Такси Комфорт», телефон +7 937 588-29-39</div><span>Такси Комфорт · Лениногорск ⇄ Казань</span><span><a href="privacy.html">Правовая информация</a> · <a href="admin.html" rel="nofollow">Вход для диспетчера</a></span></div></footer>
+<div class="mbar" id="mbar"><a class="btn y" id="mb1" href="#booking">Выбрать рейс</a><a class="btn o" id="mb2" href="tel:+79375882939" style="color:#fff">Позвонить</a></div>
 
-<script src="config.js"></script>
-<script src="core.js"></script>
-<script>
-{
-const {call,DIRS,addDays,addMin,mins,dlabel,pl,esc,tel,nice,parse,err}=TK;
-const $=id=>document.getElementById(id),WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-let P=null;                                             // что отдал сервер: расписание, машины, настройки
-const S={dir:0,date:'',time:null,seats:[],n:1,mode:'seat',tmode:'sched',fkind:'dep',ftime:'08:00',done:null};
-const trips=(date,dir)=>{const d=P.days.find(x=>x.date===date);return d?d.trips[dir].filter(t=>date>P.now.date||mins(t.t)+t.delay>mins(P.now.time)):[]};
-const cur=()=>trips(S.date,S.dir).find(t=>t.t===S.time)||null;
-const carById=id=>P.cars.find(c=>c.id===id);
-const WA=()=>'https://wa.me/'+P.set.wa,TG='https://t.me/+79397376747';
-function ensureTime(){const ok=d=>(trips(d,S.dir).find(t=>!t.full)||{}).t||null;S.time=ok(S.date);if(!S.time){const i=P.days.findIndex(x=>x.date===S.date);for(const d of P.days.slice(i+1)){const t=ok(d.date);if(t){S.date=d.date;S.time=t;break}}}}
-/* cabin, top view, front of the car at the top */
-function cabin(car,taken,sel,opt){
-  opt=opt||{};const k=opt.k||'x',W=240,rows=[[0,...Array(car.rows[0]).fill(1)],...car.rows.slice(1).map(n=>Array(n).fill(1))];
-  const H=150+rows.length*104,click=!opt.static,bg=car.dark?['#44474d','#16171a']:['#ffffff','#d4d3cc'];let num=0,s='';
-  s+=`<defs><linearGradient id="b${k}" x1="0" x2="1"><stop offset="0" stop-color="${bg[1]}"/><stop offset=".22" stop-color="${bg[0]}"/><stop offset=".78" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bfcd"/><stop offset="1" stop-color="#566c7c"/></linearGradient></defs>`;
-  s+=`<ellipse cx="12" cy="104" rx="10" ry="7" fill="${bg[1]}" stroke="#111" stroke-width="1.5"/><ellipse cx="${W-12}" cy="104" rx="10" ry="7" fill="${bg[1]}" stroke="#111" stroke-width="1.5"/>`;
-  s+=`<rect x="18" y="6" width="${W-36}" height="${H-12}" rx="58" fill="url(#b${k})" stroke="#111" stroke-width="2.5"/>`;
-  s+=`<path d="M44 66 Q120 40 196 66 L188 96 Q120 82 52 96Z" fill="url(#g${k})" stroke="#111" stroke-width="1.5"/>`;
-  s+=`<rect x="30" y="100" width="${W-60}" height="${H-150}" rx="20" fill="#2b2b2f"/>`;
-  s+=`<path d="M58 ${H-34} Q120 ${H-22} 182 ${H-34} L178 ${H-46} Q120 ${H-36} 62 ${H-46}Z" fill="url(#g${k})" opacity=".85"/>`;
-  rows.forEach((row,ri)=>{
-    const y=114+ri*104,slots=ri===0?3:row.length,step=(W-80)/slots;
-    row.forEach((_,ci)=>{
-      const slot=ri===0?(ci===0?0:3-(row.length-1)+(ci-1)):ci,cx=40+step*(slot+.5),w=Math.min(54,step-8),x=cx-w/2;
-      if(ri===0&&ci===0){s+=seatG(x,y,w,'drv',0)+`<circle cx="${cx}" cy="${y-6}" r="15" fill="none" stroke="#111" stroke-width="4"/><circle cx="${cx}" cy="${y-6}" r="4" fill="#111"/>`;return}
-      num++;const tk=taken.has(num),se=sel.includes(num);
-      s+=`<g class="seat${tk?' taken':''}"${click?` data-s="${num}" role="button" tabindex="${tk?-1:0}" aria-pressed="${se}" aria-label="Место ${num}${tk?', занято':''}"`:''}>${seatG(x,y,w,se?'sel':tk?'tk':'free',num)}</g>`;
-    });
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Схема салона ${esc(car.name)}">${s}</svg>`;
-}
-function seatG(x,y,w,st,num){
-  const c={free:['#efe2c8','#d6bf96','#111'],tk:['#7d7b76','#5f5d58','#ddd'],sel:['#e30613','#b8000f','#fff'],drv:['#3d3d42','#26262a','#ffd400']}[st],cx=x+w/2;
-  let t=`<rect class="cu" x="${x}" y="${y}" width="${w}" height="56" rx="12" fill="${c[0]}"/><rect x="${x+4}" y="${y+5}" width="${w-8}" height="30" rx="8" fill="none" stroke="${c[1]}" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="${x-2}" y="${y+42}" width="${w+4}" height="20" rx="8" fill="${c[1]}"/><rect x="${cx-11}" y="${y+60}" width="22" height="9" rx="4" fill="${c[1]}"/>`;
-  if(st==='tk')t+=`<circle cx="${cx}" cy="${y+16}" r="7" fill="#4a4844"/><path d="M${cx-12} ${y+38} q12 -16 24 0" fill="#4a4844"/>`;
-  else if(st==='drv')t+=`<text x="${cx}" y="${y+28}" text-anchor="middle" fill="${c[2]}" font-family="Montserrat,Arial" font-weight="800" font-size="11">вод.</text>`;
-  else t+=`<text x="${cx}" y="${y+29}" text-anchor="middle" fill="${c[2]}" font-family="Montserrat,Arial" font-weight="900" font-size="19">${st==='sel'?'✓':num}</text>`;
-  return t;
-}
-
-
-function dayBtn(d){const D=parse(d);return `<button class="day" type="button" data-d="${d}" aria-pressed="${d===S.date}"><small>${d===P.now.date?'Сегодня':d===addDays(P.now.date,1)?'Завтра':WD[D.getUTCDay()]}</small><b>${D.getUTCDate()}</b></button>`}
-function renderBooking(){
-  $('dir').innerHTML=DIRS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.dir}">${d.name}</button>`).join('');
-  $('tmode').innerHTML=`<button type="button" data-tm="sched" aria-pressed="${S.tmode==='sched'}">По расписанию</button><button type="button" data-tm="flex" aria-pressed="${S.tmode==='flex'}">Своё время</button>`;
-  const sl=$('days').scrollLeft;$('days').innerHTML=P.days.map(d=>dayBtn(d.date)).join('');$('days').scrollLeft=sl;
-  $('tnote').hidden=S.tmode==='flex';
-  if(S.tmode==='flex'){
-    $('trips').innerHTML=`<div class="flex"><div class="seg" id="fkind"><button type="button" data-fk="dep" aria-pressed="${S.fkind==='dep'}">Хочу выехать в</button><button type="button" data-fk="arr" aria-pressed="${S.fkind==='arr'}">Надо быть на месте к</button></div>
-    <div class="ftime"><input id="ftime" type="time" value="${S.ftime}" aria-label="Время"><div class="qt">${[['Рано утром','05:00'],['Утром','08:00'],['Днём','13:00'],['Вечером','18:00']].map(([l,v])=>`<button type="button" data-qt="${v}" aria-pressed="${S.ftime===v}">${l}</button>`).join('')}</div></div>
-    <p class="fnote">${S.fkind==='arr'?'Например, на поезд, самолёт или к врачу. Диспетчер подберёт рейс, чтобы вы успели, и перезвонит.':'Диспетчер подберёт ближайший рейс к этому времени и перезвонит.'}</p></div>`;
-  }else{
-    const l=trips(S.date,S.dir);
-    $('trips').innerHTML=l.map(t=>{const c=t.car&&carById(t.car),sel=t.t===S.time,free=t.full?'Мест нет':'free' in t?'Свободно '+pl(t.free,'место','места','мест'):'Места есть';
-      return `<button class="trip${c?'':' nc'}" type="button" data-t="${t.t}" aria-pressed="${sel}" ${t.full?'disabled':''}><span class="t">${t.delay?addMin(t.t,t.delay)+'<s>'+t.t+'</s>':t.t}</span>${c?(c.photo?`<img src="${esc(c.photo)}-s.webp" alt="" loading="lazy">`:'<span></span>'):''}<span>${c?`<span class="car">${esc(c.name)}</span><br>`:''}<span class="${c?'sub2':'st'}">${free}</span>${t.delay?`<br><span class="late">задержка ~${t.delay} мин</span>`:''}</span><span class="go1">${t.full?'':sel?'Выбрано':'Выбрать'}</span></button>`}).join('')||'<p class="gone">На этот день рейсов нет. Выберите другой день или «Своё время».</p>';
-  }
-  renderPanel();
-}
-const label=b=>b.kind==='flex'?(b.fk==='arr'?'надо быть на месте к ':'хочу выехать в ')+b.time:'рейс '+b.time;
-function waText(b){const L=['Здравствуйте! Заявка с сайта «Такси Комфорт»'+(b.no&&TK_MODE==='server'?' № '+b.no:'')+'.',DIRS[b.dir].name,dlabel(b.date)+', '+label(b)];
-  L.push(b.kind==='parcel'?'Посылка'+(b.to?' → '+b.to:''):'Человек: '+b.n+(b.seats.length?', места '+b.seats.join(', '):''));if(b.kid)L.push('Нужно детское кресло');if(b.bag)L.push('Большой багаж');
-  L.push('Имя: '+b.name,'Телефон: '+b.phone,'Откуда забрать: '+(b.addr||'уточню по телефону'));return L.join('\n')}
-const waLink=b=>WA()+'?text='+encodeURIComponent(waText(b));
-function renderPanel(){
-  const el=$('book'),keep={},kc={};['fName','fPhone','fAddr','fTo'].forEach(id=>{if($(id))keep[id]=$(id).value});['fKid','fBag','fOk'].forEach(id=>{if($(id))kc[id]=$(id).checked});
-  if(S.done){const b=S.done,real=TK_MODE==='server'&&!b.fail;
-    el.innerHTML=`<div class="rt"><b>${b.time}</b><span>${DIRS[b.dir].name}, ${dlabel(b.date)}</span></div><div class="pbody"><div class="ticket"><h3>${real?'Заявка у диспетчера':'Остался один шаг'}</h3><p style="margin:0 0 10px">${real?`Номер <span class="no">${b.no}</span>. Диспетчер позвонит или напишет и подтвердит бронь. Если едете скоро, напишите сами:`:'Отправьте заявку диспетчеру, текст уже готов:'}</p><textarea id="wtxt" rows="7" readonly aria-label="Текст заявки">${esc(waText(b))}</textarea>
-    <div class="send"><a class="btn wa" href="${esc(waLink(b))}" target="_blank" rel="noopener">${real?'Написать в WhatsApp':'Отправить в WhatsApp'}</a><button class="btn o" id="cpy" type="button">Скопировать текст</button><div class="send2"><a class="btn o" href="${TG}" target="_blank" rel="noopener">Telegram</a><a class="btn o" href="tel:+79375882939">Позвонить</a></div></div>
-    <p class="paynote">Без предоплаты: платите водителю в поездке.</p><button class="btn o" id="again" type="button">Новая заявка</button></div></div>`;updBar();return}
-  const flex=S.tmode==='flex',t=cur(),parcel=!flex&&S.mode==='parcel',seat=!flex&&!parcel&&t&&t.rows;
-  if(!flex&&!t){el.innerHTML='<div class="pbody"><h3 style="font-size:22px">Выберите время</h3><p>Или нажмите «Своё время».</p></div>';updBar();return}
-  if(seat)S.seats=S.seats.filter(x=>!t.taken.includes(x));else S.seats=[];
-  const sel=[...S.seats].sort((a,b)=>a-b),max=t&&'free' in t&&!flex?Math.max(1,t.free):8;S.n=Math.min(S.n,max);
-  el.innerHTML=`<div class="rt"><b>${flex?S.ftime:addMin(t.t,t.delay)}${flex?`<small>${S.fkind==='arr'?'быть на месте':'выехать'}</small>`:t.delay?`<small>задержка ~${t.delay} мин</small>`:''}</b><span>${DIRS[S.dir].name}, ${dlabel(S.date)}</span></div>
-  <div class="pbody">${flex?'':`<div class="mode"><button type="button" data-m="seat" aria-pressed="${!parcel}">Еду сам</button><button type="button" data-m="parcel" aria-pressed="${parcel}">Отправляю посылку</button></div>`}
-  ${seat?`<div class="cab"><div>${cabin({rows:t.rows,dark:t.dark,name:'машины'},new Set(t.taken),sel,{k:'b'})}</div><div><div class="sum">${sel.length?'Ваши места: <b>'+sel.join(', ')+'</b>':'<span class="pick">Нажмите на свободное кресло</span>'}<br>Свободно ${t.free}</div><div class="legend"><span><i style="background:#efe2c8"></i>свободно</span><span><i style="background:#7d7b76"></i>занято</span><span><i style="background:#e30613"></i>ваше</span></div></div></div>`
-   :parcel?'':`<label>Сколько человек</label><div class="cnt"><button type="button" data-n="-1" aria-label="Меньше">−</button><b>${S.n}</b><button type="button" data-n="1" aria-label="Больше">+</button></div>`}
-  <label for="fName">Имя</label><input id="fName" autocomplete="name" placeholder="Как к вам обращаться">
-  <label for="fPhone">Телефон</label><input id="fPhone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00">
-  <label for="fAddr">${parcel?'Откуда забрать посылку':'Откуда вас забрать'} <small style="font-weight:400;color:var(--g)">— можно позже</small></label><input id="fAddr" autocomplete="street-address" placeholder="Улица, дом, подъезд">
-  ${parcel?'<label for="fTo">Кому передать</label><input id="fTo" placeholder="Имя, телефон, адрес получателя">':'<div class="opts"><label class="ck"><input type="checkbox" id="fKid"> Нужно детское кресло</label><label class="ck"><input type="checkbox" id="fBag"> Большой багаж</label></div>'}
-  <input class="hp" id="fSite" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <label class="agree"><input type="checkbox" id="fOk"><span>Согласен на <a href="privacy.html" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
-  <button class="btn r go" id="go" type="button" ${seat&&!sel.length?'disabled':''}>${seat&&!sel.length?'Сначала выберите кресло':'Отправить заявку'}</button><div class="err" id="err" role="alert"></div><p class="paynote">Без предоплаты: платите водителю в поездке.</p></div>`;
-  for(const id in keep)if($(id))$(id).value=keep[id];for(const id in kc)if($(id))$(id).checked=kc[id];
-  updBar();
-}
-function updBar(){const a=$('mb1'),w=$('mb2');
-  if(S.done){a.textContent=TK_MODE==='server'&&!S.done.fail?'Написать диспетчеру':'Отправить заявку';a.href=waLink(S.done);a.target='_blank';a.className='btn wa';a.dataset.go='';w.textContent='Позвонить';w.href='tel:+79375882939';w.removeAttribute('target');w.className='btn o';w.style.color='#fff';return}
-  a.removeAttribute('target');w.textContent='WhatsApp';w.href=WA();w.target='_blank';w.className='btn wa';w.style.color='';
-  const on=S.touched&&(S.tmode==='flex'||S.time);a.textContent=on?(S.tmode==='flex'?S.ftime:S.time)+' → дальше':'Выбрать рейс';a.href=on?'#book':'#booking';a.className='btn y';a.dataset.go=on?'1':''}
-function renderFleet(){$('cars').innerHTML=P.cars.map((c,i)=>{const n=TK.cap(c),big=i===0&&P.cars.length%3===2;
-  return `<article class="carc${big?' big':''}">${c.photo?`<div class="ph"><img src="${esc(c.photo)}${big?'':'-s'}.webp" alt="${esc(c.name)} на трассе" loading="lazy"></div>`:'<div></div>'}<div class="in"><div><h3>${esc(c.name)}</h3><div class="kind">${esc(c.kind)}</div><div class="seats"><b>${n}</b><span>${pl(n,'пассажирское место','пассажирских места','пассажирских мест').replace(/^\d+ /,'')}</span></div></div>${cabin(c,new Set(),[],{static:true,k:'f'+i})}</div></article>`}).join('')}
-function renderStatic(){const T=P.set.times,all=T[0].concat(T[1]).sort();[0,1].forEach(i=>$('t'+i).innerHTML=T[i].map(t=>`<span>${t}</span>`).join(''));
-  $('stN').textContent=pl(all.length,'рейс','рейса','рейсов');if(all.length)$('stT').textContent=all[0].replace(/^0/,'')+'–'+all[all.length-1].replace(/^0/,'');
-  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>{if(!a.href.includes('text='))a.href=WA()});renderFleet()}
-const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-const toPanel=()=>{if(innerWidth<900)$('book').scrollIntoView({block:'start',behavior:smooth()})};
-const reset=()=>{S.seats=[];S.done=null;ensureTime();renderBooking()};
-async function refresh(){const r=await call('pub');if(!r.ok)return false;P=r;if(!P.days.some(d=>d.date===S.date))S.date=P.now.date;if(S.tmode==='sched'&&!S.done&&!(cur()&&!cur().full))ensureTime();return true}
-document.addEventListener('click',async e=>{const t=e.target;let b;if(!P)return;
-  if((b=t.closest('#dir button'))){S.dir=+b.dataset.i;reset();return}
-  if((b=t.closest('#tmode button'))){S.tmode=b.dataset.tm;S.touched=S.tmode==='flex';S.seats=[];S.done=null;if(S.tmode==='sched')ensureTime();renderBooking();return}
-  if((b=t.closest('#fkind button'))){S.fkind=b.dataset.fk;S.done=null;renderBooking();return}
-  if((b=t.closest('.qt button'))){S.ftime=b.dataset.qt;S.done=null;renderBooking();return}
-  if((b=t.closest('.cnt button'))){const tr=S.tmode==='flex'?null:cur(),max=tr&&'free' in tr?Math.max(1,tr.free):8;S.n=Math.min(max,Math.max(1,S.n+ +b.dataset.n));document.querySelector('.cnt b').textContent=S.n;return}
-  if((b=t.closest('#days .day'))){S.date=b.dataset.d;S.seats=[];S.done=null;S.time=(trips(S.date,S.dir).find(x=>!x.full)||{}).t||null;renderBooking();return}
-  if((b=t.closest('.trip'))&&!b.disabled){S.time=b.dataset.t;S.touched=true;S.seats=[];S.done=null;renderBooking();toPanel();return}
-  if((b=t.closest('.mode button'))){S.mode=b.dataset.m;S.seats=[];renderPanel();return}
-  if((b=t.closest('#book .seat'))&&!b.classList.contains('taken')){const n=+b.dataset.s;if(S.seats.includes(n))S.seats=S.seats.filter(s=>s!==n);else if(S.seats.length<cur().free)S.seats=[...S.seats,n];renderPanel();return}
-  if(t.closest('[data-parcel]')){S.tmode='sched';S.mode='parcel';S.touched=true;reset();return}
-  if((b=t.closest('#mb1'))&&b.dataset.go==='1'){e.preventDefault();$('book').scrollIntoView({block:'start',behavior:smooth()});return}
-  if(t.closest('#again')){await refresh();S.n=1;reset();return}
-  if((b=t.closest('#cpy'))){const ta=$('wtxt'),ok=()=>{b.textContent='Текст скопирован'},fb=()=>{ta.select();try{document.execCommand('copy')}catch(x){}ok()};if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(ok,fb);else fb();return}
-  if((b=t.closest('#go'))&&!b.disabled)submit(b);
-});
-async function submit(btn){
-  const v=id=>($(id)?.value||'').trim(),say=m=>{$('err').textContent=m},flex=S.tmode==='flex',parcel=!flex&&S.mode==='parcel';
-  if(!v('fName')){say('Напишите имя.');$('fName').focus();return}
-  if(tel(v('fPhone')).length<11){say('Проверьте телефон: нужно 11 цифр.');$('fPhone').focus();return}
-  if(!$('fOk').checked){say('Отметьте согласие на обработку данных.');return}
-  const x={kind:flex?'flex':parcel?'parcel':'trip',date:S.date,dir:S.dir,time:flex?S.ftime:S.time,fk:S.fkind,n:parcel?0:S.seats.length||S.n,seats:[...S.seats].sort((a,b)=>a-b),name:v('fName'),phone:v('fPhone'),addr:v('fAddr'),to:v('fTo'),kid:!!$('fKid')?.checked,bag:!!$('fBag')?.checked,agree:true,site:v('fSite')};
-  btn.disabled=true;btn.textContent='Отправляем…';const r=await call('book',x);
-  if(!r.ok&&r.reason!=='network'){btn.disabled=false;btn.textContent='Отправить заявку';const m=err(r);if(['full','gone','seat_taken','bad_trip'].includes(r.reason)){const was=S.time;await refresh();S.seats=[];renderBooking();$('err').textContent=m+(S.time&&S.time!==was?' Сейчас выбрано '+S.time+'.':'')}else say(m);return}
-  S.done=Object.assign(x,{no:r.no,fail:!r.ok});         // нет связи с сервером — заявка уйдёт через WhatsApp
-  S.seats=[];S.mode='seat';await refresh();renderBooking();$('book').scrollIntoView({block:'start',behavior:smooth()});
-}
-document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;renderBooking()}});
-document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#book .seat');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&P&&!S.done&&!/INPUT/.test(document.activeElement.tagName)&&await refresh())renderBooking()});
-setInterval(async()=>{if(!document.hidden&&P&&!S.done&&!/INPUT/.test((document.activeElement||{}).tagName)&&await refresh())renderBooking()},120000);
-(async()=>{const r=await call('pub');
-  if(!r.ok){$('trips').innerHTML='<p class="gone">Расписание сейчас не загрузилось. Позвоните или напишите нам, запишем сразу.</p>';$('book').innerHTML='<div class="pbody"><h3 style="font-size:22px">Запишем по телефону</h3><div class="send"><a class="btn wa" href="https://wa.me/79375882939" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn o" href="tel:+79375882939">+7 937 588-29-39</a></div></div>';return}
-  P=r;S.date=P.now.date;ensureTime();renderStatic();renderBooking();
-  if(/^#[a-z]+$/.test(location.hash)){const el=document.querySelector(location.hash);if(el)setTimeout(()=>el.scrollIntoView(),60)}})();
-}
-</script>
+<script src="config.js?v=8"></script>
+<script src="core.js?v=8"></script>
+<script src="site.js?v=8"></script>
 </body>
 </html>
