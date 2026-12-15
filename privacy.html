@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Персональные данные — Такси Комфорт</title>
+<style>body{margin:0;font:17px/1.6 "Golos Text",system-ui,sans-serif;color:#0f0f11;background:#fff}main{max-width:720px;margin:0 auto;padding:28px 18px 60px}h1{font:900 32px/1.15 Montserrat,Arial,sans-serif;letter-spacing:-.02em}h2{font:800 20px/1.2 Montserrat,Arial,sans-serif;margin:28px 0 6px}p{margin:0 0 10px}a{color:#b8000f}</style></head>
+<body><main><p><a href="index.html">← На сайт</a></p><h1>Обработка персональных данных</h1>
+<p>Когда вы оставляете заявку на сайте «Такси Комфорт», вы передаёте нам данные, которые нужны, чтобы отвезти вас или вашу посылку.</p>
+<h2>Кто обрабатывает</h2><p id="op">Перевозчик «Такси Комфорт», телефон +7 937 588-29-39.</p>
+<h2>Какие данные</h2><p>Имя, телефон, адрес посадки, дата и время поездки, число пассажиров, отметки о детском кресле и багаже. Для посылки — данные получателя, которые вы указали.</p>
+<h2>Зачем</h2><p>Связаться с вами, подтвердить бронь, забрать с адреса и довезти. Для рекламы данные не используем.</p>
+<h2>Кому передаём</h2><p>Водителю вашего рейса. Больше никому, кроме случаев, когда этого требует закон. Если вы сами пишете нам в WhatsApp, Telegram или MAX, действуют правила этих сервисов.</p>
+<h2>Сколько храним</h2><p>30 дней после поездки, затем запись удаляется автоматически.</p>
+<h2>Как удалить данные раньше</h2><p>Позвоните или напишите на +7 937 588-29-39, и мы удалим заявку. Так же можно отозвать согласие.</p>
+</main><script src="config.js"></script><script src="core.js"></script><script>TK.call('pub').then(r=>{if(r.ok&&r.set.opName)document.getElementById('op').textContent=r.set.opName+(r.set.opInn?', ИНН '+r.set.opInn:'')+(r.set.opAddr?', '+r.set.opAddr:'')+'. Телефон +7 937 588-29-39.'})</script></body></html>
