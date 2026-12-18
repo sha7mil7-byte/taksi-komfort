@@ -309,12 +309,12 @@ async function github(a, x) {
     const t = await readFile('data.json', token); if (!t.ok) return t;
     LS.set('tk-gh-me', { login: txt(x.login, 30).toLowerCase(), token, at: Date.now() }); g.base = null; return { ok: true };
   }
-  if (a === 'logout') { LS.set('tk-gh-me', null); LS.set('tk-gh-ops', null); g.base = null; return demo('logout'); }
+  if (a === 'logout') { LS.set('tk-gh-me', null); LS.set('tk-gh-ops', null); LS.set('tk-gh-base', null); g.base = null; return demo('logout'); }
   if (!me || !me.token) return demo(a, x);                        // не подключено — показ
   if (a === 'all') {
-    if (!g.base || x.fresh || Date.now() - g.at > 15000) { const r = await readFile('data.json', me.token); if (!r.ok) { if (r.reason === 'key_dead') { LS.set('tk-gh-me', null); return bad('auth'); } if (!g.base) return r; } else { g.base = r.data || strip(defaults()); g.at = Date.now(); } }
+    if (!g.base || x.fresh || Date.now() - g.at > 15000) { const r = await readFile('data.json', me.token); if (!r.ok) { if (r.reason === 'key_dead') { LS.set('tk-gh-me', null); return bad('auth'); } if (!g.base) { const b = LS.get('tk-gh-base'); if (!b) return r; g.base = b; } g.off = true; } else { g.base = r.data || strip(defaults()); g.at = Date.now(); g.off = false; LS.set('tk-gh-base', g.base); } }   // без сети — последние известные данные (в них нет личного)
     const rs = replay(g.base).s, busy = {}; for (const k in rs.trips) if (rs.trips[k].busy && !rs.trips[k].off) { const d = k.slice(0, 10); busy[d] = (busy[d] || 0) + rs.trips[k].busy; }
-    return Object.assign(apply(withDrivers(rs), 'all', x, me.login), { busy, pending: ops().length, saved: g.base.ts || 0 });
+    return Object.assign(apply(withDrivers(rs), 'all', x, me.login), { busy, pending: ops().length, saved: g.base.ts || 0, offline: !!g.off });
   }
   if (a === 'discard') { LS.set('tk-gh-ops', null); return { ok: true }; }
   if (a === 'publish') {
@@ -323,7 +323,7 @@ async function github(a, x) {
       for (let i = 0; i < 4; i++) {
         const sent = ops().length, r = await readFile('data.json', me.token); if (!r.ok) return r;
         const { s, miss } = replay(r.data), out = strip(s), w = await writeFile('data.json', me.token, out, r.sha, 'Update trips');
-        if (w.status === 200 || w.status === 201) { LS.set('tk-gh-ops', ops().slice(sent)); g.base = out; g.at = Date.now(); return { ok: true, skipped: miss.length }; }
+        if (w.status === 200 || w.status === 201) { LS.set('tk-gh-ops', ops().slice(sent)); g.base = out; g.at = Date.now(); g.off = false; LS.set('tk-gh-base', out); return { ok: true, skipped: miss.length }; }
         if (w.status !== 409 && w.status !== 422) return bad(why(w.status));
         await new Promise(z => setTimeout(z, 300 + Math.random() * 500));          // файл только что сохранили с другого телефона
       }

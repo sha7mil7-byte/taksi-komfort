@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#e30613">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Такси Комфорт">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Такси Комфорт — бронирование</title>
 <meta name="claude:search" content="Сайт междугороднего такси Лениногорск — Казань: выбор дня и времени рейса, заявка диспетчеру без предоплаты, расписание, автопарк, посылки, контакты. Есть вход для диспетчера: рейсы, машины и заявки. Жёлто-красный стиль, как на вывеске такси.">
 <style>
@@ -271,6 +279,9 @@ footer a{color:#d8d3c6}
 .cnt button{width:40px;height:40px;border:0;border-radius:9px;background:var(--sand);font-size:22px;font-weight:700}
 .cnt b{font-family:var(--disp);font-size:22px;min-width:24px;text-align:center}
 .opts{display:grid;gap:6px;margin-top:10px}
+.appc{grid-column:1/-1;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;background:#fff;color:var(--k);border-radius:16px;padding:16px}
+.appc img{border-radius:13px}.appc p{margin:2px 0 8px;color:var(--g)}.appc .app-tip{color:var(--k);margin:0}
+.app-btn{border:0;background:var(--r);color:#fff;font:800 16px var(--disp);border-radius:12px;min-height:48px;padding:0 20px;width:100%;max-width:340px}
 .cf{margin-top:14px;border-top:2px dashed var(--line);padding-top:4px}
 .cf .air{margin:14px 0 8px}
 .cf .mode{margin:0 0 4px}
@@ -379,13 +390,14 @@ details.dwrap[open]>summary{margin-bottom:18px}
     <div class="ph2"><a href="tel:+79375914443"><b>+7 937 591-44-43</b></a></div>
     <div class="ph2"><a href="tel:+79869164443"><b>+7 986 916-44-43</b></a></div>
   </div>
+  <div class="appc" data-app="приложение" hidden><img src="icon-192.png" alt="" width="56" height="56"><div><b>Приложение на телефон</b><p>Значок на экране телефона: расписание и бронь в одно касание.</p><div class="app-do"></div></div></div>
 </div></section>
 
 <footer><div class="wrap"><div class="org" id="org">Перевозчик «Такси Комфорт», телефон +7 937 588-29-39</div><span>Такси Комфорт · Лениногорск ⇄ Казань</span><span><a href="privacy.html">Правовая информация</a> · <a href="admin.html" rel="nofollow">Вход для диспетчера</a></span></div></footer>
 <div class="mbar" id="mbar"><a class="btn y" id="mb1" href="#booking">Выбрать рейс</a><a class="btn o" id="mb2" href="tel:+79375882939" style="color:#fff">Позвонить</a></div>
 
-<script src="config.js?v=10"></script>
-<script src="core.js?v=10"></script>
-<script src="site.js?v=10"></script>
+<script src="config.js?v=12"></script>
+<script src="core.js?v=12"></script><script src="app.js?v=12"></script>
+<script src="site.js?v=12"></script>
 </body>
 </html>

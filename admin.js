@@ -19,6 +19,7 @@ async function load(quiet) {
   const r = await call('all', { date: S.date });
   if (!r.ok) { if (r.reason === 'auth') { S.me.user = ''; stop(); return drawLogin(); } if (!quiet) toast(err(r)); return false; }
   if (S.date < r.now.date) { S.date = r.now.date; return load(quiet); }       // наступил новый день
+  if (r.offline && !S.offShown) toast('Нет связи. Показаны последние данные, правки сохранятся в телефоне.'); S.offShown = r.offline;
   S.d = r; draw(); return true;
 }
 async function act(a, data, done) {                       // сохранить и перечитать
@@ -113,7 +114,7 @@ function drawCars() {
 function drawSet() {
   const s = S.d.set, sw = (k, t, d) => `<label class="sw"><span>${t}<small>${d}</small></span><input type="checkbox" role="switch" data-sw="${k}" ${s[k] ? 'checked' : ''}></label>`;
   app.innerHTML = `<h1 style="font-size:28px">Настройки</h1>
-  ${S.me.gh && !(s.opName && s.opInn && s.opOgrn && s.opAddr && s.opHours) ? '<section class="card need"><h2>Заполните сведения о перевозчике</h2><p class="mut">Без них сайт давать пассажирам рано: ИП, ИНН, ОГРНИП, адрес и режим работы. Поля ниже.</p></section>' : ''}<section class="card"><h2>Что видят пассажиры</h2>
+  ${S.me.gh && !(s.opName && s.opInn && s.opOgrn && s.opAddr && s.opHours) ? '<section class="card need"><h2>Заполните сведения о перевозчике</h2><p class="mut">Без них сайт давать пассажирам рано: ИП, ИНН, ОГРНИП, адрес и режим работы. Поля ниже.</p></section>' : ''}<section class="card" data-app="панель" hidden><h2>Панель на телефоне</h2><p class="mut">Значок на экране телефона, открывается как приложение. Войти нужно будет один раз тем же логином и паролем.</p><div class="app-do" style="margin-top:10px"></div></section><section class="card"><h2>Что видят пассажиры</h2>
   ${sw('showCar', 'Марка машины у рейса', 'Выключено: машины меняются, поэтому на сайте только время. Автопарк виден всегда.')}
   ${sw('showFree', 'Сколько мест свободно', 'Показывается, когда на рейс поставлена машина.')}
   ${S.me.gh ? '' : sw('seatPick', 'Выбор места на схеме', 'Включайте, если записываете в панель всех, кто бронирует по телефону. Иначе места пересекутся.')}</section>
