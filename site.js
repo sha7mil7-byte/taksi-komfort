@@ -3,7 +3,7 @@ const {call,month,horizon,DIRS,addDays,addMin,mins,dlabel,pl,esc,parse,err}=TK;
 const $=id=>document.getElementById(id);
 const PHONE='79375882939',TGP='79397376747',ph=p=>'+'+p[0]+' '+p.slice(1,4)+' '+p.slice(4,7)+'-'+p.slice(7,9)+'-'+p.slice(9);
 let P=null;                                             // что отдал сервер: расписание, машины, настройки
-const S={ym:'',dir:0,date:'',time:null,seats:[],n:1,mode:'seat',tmode:'sched',fkind:'dep',ftime:'08:00',done:null};
+const S={c:{airK:'out'},ym:'',dir:0,date:'',time:null,seats:[],n:1,mode:'seat',tmode:'sched',fkind:'dep',ftime:'08:00',done:null};
 const trips=(date,dir)=>{const d=P.days.find(x=>x.date===date);return d?d.trips[dir].filter(t=>date>P.now.date||mins(t.t)+t.delay>mins(P.now.time)):[]};
 const cur=()=>trips(S.date,S.dir).find(t=>t.t===S.time)||null;
 const carById=id=>P.cars.find(c=>c.id===id);
@@ -56,15 +56,15 @@ function renderBooking(){
   }
   renderPanel();
 }
-/* Текст заявки. Имени и телефона здесь нет: сайт их не спрашивает, человек пишет диспетчеру сам. */
+/* Текст заявки. Фамилия, адреса и телефон живут только в памяти страницы: сайт их не сохраняет и не отправляет, сообщение отправляет сам человек. */
 const label=b=>b.kind==='flex'?(b.fk==='arr'?'надо быть на месте к ':'хочу выехать в ')+b.time:'рейс '+b.time;
 function reqText(b){const L=['Заявка '+b.code+' с сайта «Такси Комфорт»',DIRS[b.dir].name,dlabel(b.date)+', '+label(b),b.kind==='parcel'?'Посылка':'Человек: '+b.n+(b.seats.length?', места '+b.seats.join(', '):'')];
-  if(b.kid)L.push('Нужно детское кресло');if(b.bag)L.push('Большой багаж');L.push('','Меня зовут: ','Откуда забрать: ');return L.join('\n')}
+  if(b.kid)L.push('Нужно детское кресло');if(b.bag)L.push('Большой багаж');const c=b.c,pr=b.kind==='parcel';L.push('',(pr?'Отправитель: ':'Фамилия, имя: ')+c.cN,'Откуда забрать: '+c.cF,(pr?'Куда доставить: ':'Куда едет: ')+c.cT);if(c.air)L.push('Аэропорт: '+(c.airK==='in'?'прилёт':'вылет')+' в '+c.cAt);L.push('Телефон для связи: '+c.cP);return L.join('\n')}
 const smsLink=x=>'sms:+'+PHONE+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(x);
 function renderPanel(){
   const el=$('book'),kc={};['fKid','fBag'].forEach(id=>{if($(id))kc[id]=$(id).checked});
   if(S.done){const b=S.done,x=reqText(b),e=encodeURIComponent(x);
-    el.innerHTML=`<div class="rt"><b>${b.time}</b><span>${DIRS[b.dir].name}, ${dlabel(b.date)}</span></div><div class="pbody"><div class="ticket"><h3>Отправьте диспетчеру</h3><p style="margin:0 0 10px">Бронь действует после его ответа. В сообщении допишите имя и адрес.</p><textarea id="wtxt" rows="8" readonly aria-label="Текст заявки">${esc(x)}</textarea>
+    el.innerHTML=`<div class="rt"><b>${b.time}</b><span>${DIRS[b.dir].name}, ${dlabel(b.date)}</span></div><div class="pbody"><div class="ticket"><h3>Отправьте диспетчеру</h3><p style="margin:0 0 10px">Проверьте текст и отправьте удобным способом. Бронь действует после ответа диспетчера.</p><textarea id="wtxt" rows="11" readonly aria-label="Текст заявки">${esc(x)}</textarea>
     <div class="ways"><button class="way main" type="button" data-max><span>Отправить в MAX<small>Текст скопируется, номер ${ph(PHONE)}</small></span><span aria-hidden="true">›</span></button>
     <a class="way" href="https://t.me/+${TGP}?text=${e}" target="_blank" rel="noopener"><span>Telegram<small>Откроется чат с готовым текстом</small></span><span aria-hidden="true">›</span></a>
     <a class="way" href="${esc(smsLink(x))}"><span>SMS<small>Работает без интернета</small></span><span aria-hidden="true">›</span></a>
@@ -80,14 +80,20 @@ function renderPanel(){
   ${seat?`<div class="cab"><div>${cabin({rows:t.rows,dark:t.dark,name:'машины'},new Set(t.taken),sel,{k:'b'})}</div><div><div class="sum">${sel.length?'Ваши места: <b>'+sel.join(', ')+'</b>':'<span class="pick">Нажмите на свободное кресло</span>'}<br>Свободно ${t.free}</div></div></div>`
    :parcel?'<p style="margin:0">Диспетчер договорится с вами, откуда забрать посылку и кому передать.</p>':`<label>Сколько человек</label><div class="cnt"><button type="button" data-n="-1" aria-label="Меньше">−</button><b>${S.n}</b><button type="button" data-n="1" aria-label="Больше">+</button></div>`}
   ${parcel?'':'<div class="opts"><label class="ck"><input type="checkbox" id="fKid"> Нужно детское кресло</label><label class="ck"><input type="checkbox" id="fBag"> Большой багаж</label></div>'}
-  <button class="btn r go" id="go" type="button" ${seat&&!sel.length?'disabled':''}>${seat&&!sel.length?'Сначала выберите кресло':'Составить заявку'}</button><div class="err" id="err" role="alert"></div><p class="paynote">Сайт не спрашивает и не хранит ваши имя и телефон. Без предоплаты: платите водителю в поездке.</p></div>`;
+  <div class="cf"><label for="cN">${parcel?'Фамилия, имя отправителя':'Фамилия, имя'}</label><input id="cN" autocomplete="name" maxlength="60">
+  <label for="cF">Откуда забрать</label><input id="cF" maxlength="120" autocomplete="off" placeholder="Город, улица, дом">
+  <label for="cT">${parcel?'Куда доставить':'Куда едете'}</label><input id="cT" maxlength="120" autocomplete="off" placeholder="Адрес или аэропорт">
+  ${parcel?'':`<label class="ck air"><input type="checkbox" id="air" ${S.c.air?'checked':''}> Еду в аэропорт или из аэропорта</label>${S.c.air?`<div class="mode"><button type="button" data-air="out" aria-pressed="${S.c.airK!=='in'}">Вылет</button><button type="button" data-air="in" aria-pressed="${S.c.airK==='in'}">Прилёт</button></div><label for="cAt">Время ${S.c.airK==='in'?'прилёта':'вылета'}</label><input id="cAt" type="time">`:''}`}
+  <label for="cP">Телефон для связи</label><input id="cP" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+7 900 000-00-00"></div>
+  <button class="btn r go" id="go" type="button" ${seat&&!sel.length?'disabled':''}>${seat&&!sel.length?'Сначала выберите кресло':'Составить заявку'}</button><div class="err" id="err" role="alert"></div><p class="paynote">Сайт ничего не сохраняет и никуда не отправляет: эти данные попадут только в сообщение, которое вы отправите сами. Без предоплаты: платите водителю в поездке.</p></div>`;
   for(const id in kc)if($(id))$(id).checked=kc[id];
+  for(const id of ['cN','cF','cT','cAt','cP'])if($(id))$(id).value=S.c[id]||'';
   updBar();
 }
 function updBar(){const a=$('mb1'),on=!S.done&&S.touched&&(S.tmode==='flex'||S.time);a.textContent=S.done?'К сообщению':on?(S.tmode==='flex'?S.ftime:S.time)+' → дальше':'Выбрать рейс';a.href=on||S.done?'#book':'#booking';a.dataset.go=on||S.done?'1':''}
 function renderOrg(){const o=P.set;if(!o.opName)return;$('org').textContent=[o.opName,o.opInn&&'ИНН '+o.opInn,o.opOgrn&&'ОГРНИП '+o.opOgrn,o.opAddr,o.opHours&&'Режим работы: '+o.opHours,o.opPermit].filter(Boolean).join(' · ')}
-function renderFleet(){$('cars').innerHTML=P.cars.map((c,i)=>{const n=TK.cap(c),big=i===0&&P.cars.length%3===2;
-  return `<article class="carc${big?' big':''}">${c.photo?`<div class="ph"><img src="${esc(c.photo)}${big?'':'-s'}.webp" alt="${esc(c.name)} на трассе" loading="lazy"></div>`:'<div></div>'}<div class="in"><div><h3>${esc(c.name)}</h3><div class="kind">${esc(c.kind)}</div><div class="seats"><b>${n}</b><span>${pl(n,'пассажирское место','пассажирских места','пассажирских мест').replace(/^\d+ /,'')}</span></div></div>${cabin(c,new Set(),[],{static:true,k:'f'+i})}</div></article>`}).join('')}
+function renderFleet(){const g=new Map;for(const c of P.cars){const k=c.name.replace(/\s*(№|#)\s*\d+$/,'');if(!g.has(k))g.set(k,Object.assign({},c,{name:k,count:0}));g.get(k).count++}const L=[...g.values()];$('cars').innerHTML=L.map((c,i)=>{const n=TK.cap(c),big=i===0&&L.length%3===2;
+  return `<article class="carc${big?' big':''}">${c.photo?`<div class="ph"><img src="${esc(c.photo)}${big?'':'-s'}.webp" alt="${esc(c.name)} на трассе" loading="lazy"></div>`:`<div class="ph np"><span>${esc(c.name)}</span></div>`}<div class="in"><div><h3>${esc(c.name)}</h3>${c.count>1?`<div class="kind">В парке: ${c.count}</div>`:''}<div class="kind">${esc(c.kind)}</div><div class="seats"><b>${n}</b><span>${pl(n,'пассажирское место','пассажирских места','пассажирских мест').replace(/^\d+ /,'')}</span></div></div>${cabin(c,new Set(),[],{static:true,k:'f'+i})}</div></article>`}).join('')}
 function renderStatic(){const T=P.set.times,all=T[0].concat(T[1]).sort();[0,1].forEach(i=>$('t'+i).innerHTML=T[i].map(t=>`<span>${t}</span>`).join(''));
   $('stN').textContent=pl(all.length,'рейс','рейса','рейсов');if(all.length)$('stT').textContent=all[0].replace(/^0/,'')+'–'+all[all.length-1].replace(/^0/,'');
   document.querySelectorAll('#contacts a[href^="https://wa.me/"]').forEach(a=>{a.href='https://wa.me/'+P.set.wa});renderFleet();renderOrg()}
@@ -104,6 +110,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(!P)return;
   if((b=t.closest('#days [data-cm]'))&&!b.disabled){S.ym=b.dataset.cm;renderBooking();const n=document.querySelector('#days .ch b');n&&n.scrollIntoView({block:'nearest'});return}
   if((b=t.closest('#days [data-cal]'))&&!b.disabled){S.date=b.dataset.cal;S.ym=S.date.slice(0,7);S.seats=[];S.done=null;S.time=(trips(S.date,S.dir).find(x=>!x.full)||{}).t||null;renderBooking();return}
   if((b=t.closest('.trip'))&&!b.disabled){S.time=b.dataset.t;S.touched=true;S.seats=[];S.done=null;renderBooking();toPanel();return}
+  if((b=t.closest('[data-air]'))){S.c.airK=b.dataset.air;renderPanel();$('cAt').focus();return}
   if((b=t.closest('.mode button'))){S.mode=b.dataset.m;S.seats=[];renderPanel();return}
   if((b=t.closest('#book .seat'))&&!b.classList.contains('taken')){const n=+b.dataset.s;if(S.seats.includes(n))S.seats=S.seats.filter(s=>s!==n);else if(S.seats.length<cur().free)S.seats=[...S.seats,n];renderPanel();return}
   if(t.closest('[data-parcel]')){S.tmode='sched';S.mode='parcel';S.touched=true;reset();return}
@@ -113,17 +120,23 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(!P)return;
   if((b=t.closest('#go'))&&!b.disabled)submit(b);
 });
 const code=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return[...crypto.getRandomValues(new Uint8Array(4))].map(x=>A[x%31]).join('')};
+function contact(parcel){const c=S.c,v=id=>(c[id]||'').trim().replace(/\s+/g,' '),need=(id,ok,m)=>{if(ok)return false;$('err').textContent=m;$(id).focus();return true};
+  if(need('cN',v('cN').length>=2,'Напишите фамилию и имя.')||need('cF',v('cF').length>=3,'Напишите, откуда вас забрать.')||need('cT',v('cT').length>=3,parcel?'Напишите, куда доставить посылку.':'Напишите, куда вы едете.'))return null;
+  const air=!parcel&&!!c.air;if(air&&need('cAt',TK.isTime?TK.isTime(c.cAt||''):/^\d\d:\d\d$/.test(c.cAt||''),'Укажите время '+(c.airK==='in'?'прилёта':'вылета')+'.'))return null;
+  const p=TK.tel(c.cP);if(need('cP',p.length>=11&&p.length<=15,'Проверьте телефон для связи.'))return null;
+  return{cN:v('cN'),cF:v('cF'),cT:v('cT'),air,airK:c.airK,cAt:air?c.cAt:'',cP:p.length===11&&p[0]==='7'?TK.nice(p):'+'+p}}
 async function submit(btn){
-  const flex=S.tmode==='flex',parcel=!flex&&S.mode==='parcel';
-  const x={kind:flex?'flex':parcel?'parcel':'trip',date:S.date,dir:S.dir,time:flex?S.ftime:S.time,fk:S.fkind,n:parcel?0:S.seats.length||S.n,seats:[...S.seats].sort((a,b)=>a-b),kid:!!$('fKid')?.checked,bag:!!$('fBag')?.checked};
+  const flex=S.tmode==='flex',parcel=!flex&&S.mode==='parcel',ct=contact(parcel);if(!ct)return;
+  const x={kind:flex?'flex':parcel?'parcel':'trip',date:S.date,dir:S.dir,time:flex?S.ftime:S.time,fk:S.fkind,n:parcel?0:S.seats.length||S.n,seats:[...S.seats].sort((a,b)=>a-b),kid:!!$('fKid')?.checked,bag:!!$('fBag')?.checked,c:ct};
   btn.disabled=true;btn.textContent='Проверяем места…';const r=await call('book',x);                    // проверка мест по открытому расписанию; сама заявка с устройства не уходит
   if(!r.ok&&r.reason!=='network'){const m=err(r),was=S.time;if(['full','gone','seat_taken','bad_trip'].includes(r.reason)){await refresh();S.seats=[];ensureTime();S.ym=S.date.slice(0,7)}renderBooking();$('err').textContent=m+(S.time&&S.time!==was?' Сейчас выбрано '+S.time+'.':'');return}
   S.done=Object.assign(x,{code:code()});S.seats=[];S.mode='seat';renderBooking();$('book').scrollIntoView({block:'start',behavior:smooth()});
 }
-document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;renderBooking()}});
+document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;renderBooking()}if(e.target.id==='air'){S.c.air=e.target.checked;renderPanel();if(S.c.air)$('cAt').focus()}});
+document.addEventListener('input',e=>{const id=e.target.id;if(['cN','cF','cT','cAt','cP'].includes(id)){S.c[id]=e.target.value;if($('err'))$('err').textContent=''}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#book .seat');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&P&&!S.done&&await refresh())renderBooking()});
-setInterval(async()=>{if(!document.hidden&&P&&!S.done&&(document.activeElement||{}).id!=='ftime'&&await refresh())renderBooking()},120000);
+setInterval(async()=>{if(!document.hidden&&P&&!S.done&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#book input,#book textarea,#ftime'))&&await refresh())renderBooking()},120000);
 (async()=>{const r=await call('pub');
   if(!r.ok){$('trips').innerHTML='<p class="gone">Расписание сейчас не загрузилось. Позвоните или напишите нам, запишем сразу.</p>';$('book').innerHTML='<div class="pbody"><h3 style="font-size:22px">Запишем по телефону</h3><div class="send"><a class="btn o" href="tel:+79375882939">+7 937 588-29-39</a></div></div>';return}
   P=r;S.date=P.now.date;ensureTime();renderStatic();renderBooking();

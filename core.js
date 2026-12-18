@@ -33,7 +33,7 @@ function readRequest(t) {
   const a = new RegExp('(\\d{1,2}) (' + MON.join('|') + ')', 'i').exec(t), b = /(рейс|выехать в|на месте к) (\d\d:\d\d)/i.exec(t), n = /Человек: (\d{1,2})/i.exec(t), c = /Заявка ([A-Z2-9]{4})/.exec(t);
   if (a) { const m = MON.indexOf(a[2].toLowerCase()) + 1, y = +now.slice(0, 4), d = k => k + '-' + pad(m) + '-' + pad(+a[1]); r.date = d(y) >= now ? d(y) : d(y + 1); if (r.date > horizon(now) || parse(r.date).toISOString().slice(0, 10) !== r.date) r.date = ''; }
   r.time = b && isTime(b[2]) ? b[2] : ''; r.flex = !!b && b[1].toLowerCase() !== 'рейс'; r.arr = !!b && /месте/i.test(b[1]); r.parcel = /Посылка/i.test(t); r.n = r.parcel ? 0 : n ? +n[1] : 0; r.code = c ? c[1] : '';
-  r.kid = /детское кресло/i.test(t); r.bag = /большой багаж/i.test(t); r.ok = r.dir >= 0 && !!r.date && !!r.time && (r.parcel || (r.n > 0 && r.n <= 20)); return r;
+  r.air = (/Аэропорт: (вылет|прилёт) в (\d\d:\d\d)/i.exec(t) || []).slice(1).join(' '); r.kid = /детское кресло/i.test(t); r.bag = /большой багаж/i.test(t); r.ok = r.dir >= 0 && !!r.date && !!r.time && (r.parcel || (r.n > 0 && r.n <= 20)); return r;
 }
 const dlabel = s => { const d = parse(s); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ', ' + WD[d.getUTCDay()]; };
 const pl = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
@@ -54,7 +54,7 @@ function defaults() {
   const ev = (a, b) => { const r = []; for (let h = a; h <= b; h += 2) r.push(pad(h) + ':00'); return r; };
   return {
     no: 0,
-    set: { showCar: false, seatPick: false, showFree: false, times: [ev(4, 20), ev(6, 20)], wa: '79375882939', hours: 5, opName: '', opInn: '', opAddr: '', opOgrn: '', opHours: '', opPermit: '' },
+    set: { showCar: false, seatPick: false, showFree: false, times: [ev(4, 18), ev(6, 18)], wa: '79375882939', hours: 5, opName: '', opInn: '', opAddr: '', opOgrn: '', opHours: '', opPermit: '' },
     cars: [
       { id: 'alphard', name: 'Toyota Alphard', kind: 'Минивэн бизнес-класса', rows: [1, 3, 3], dark: false, photo: 'alphard', driver: '', phone: '', on: true },
       { id: 'carnival', name: 'Kia Carnival', kind: 'Семейный минивэн', rows: [1, 3, 3], dark: false, photo: 'carnival', driver: '', phone: '', on: true },
@@ -74,7 +74,7 @@ function seed(s) {
     add('ok', 'phone', d, 0, '08:00', 2, 'Гульнара', { addr: 'ул. Ленинградская, 12' });
     add('ok', 'site', d, 0, '08:00', 1, 'Тимур', { addr: 'ул. Гагарина, 5', bag: true });
     add('ok', 'phone', d, 1, '16:00', 3, 'Руслан', { addr: 'ж/д вокзал Казань-1' });
-    add('ok', 'phone', d, 0, '20:00', 5, 'Азат', { addr: 'ул. Чайковского, 3' });
+    add('ok', 'phone', d, 0, '18:00', 5, 'Азат', { addr: 'ул. Чайковского, 3' });
   }
   add('new', 'site', t1, 0, '08:00', 2, 'Лилия', { addr: 'ул. Кутузова, 8', kid: true });
   add('new', 'site', t1, 1, '18:00', 1, 'Булат', {});
