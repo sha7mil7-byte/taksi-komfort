@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "dir": "ltr",
- "scope": "./admin.html",
+ "scope": "./admin",
  "display": "standalone",
  "orientation": "portrait",
  "id": "./admin.html",
