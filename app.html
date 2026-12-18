@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#e30613">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Такси Комфорт">
+<title>Установить приложение «Такси Комфорт»</title>
+<meta name="description" content="Приложение «Такси Комфорт» на телефон: рейсы Лениногорск — Казань, бронь в одно касание. iPhone и Android.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Приложение «Такси Комфорт»">
+<meta property="og:description" content="Лениногорск — Казань: расписание и бронь в одно касание. Установка за минуту на iPhone и Android.">
+<meta property="og:url" content="https://sha7mil7-byte.github.io/taksi-komfort/app.html">
+<meta property="og:image" content="https://sha7mil7-byte.github.io/taksi-komfort/og-app.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Montserrat;font-weight:700 900;font-display:swap;src:url(mont-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 700;font-display:swap;src:url(golos-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--y:#ffd400;--r:#e30613;--k:#0f0f11;--g:#66645d;--line:#e4e0d4;--sand:#f7f4ec;--disp:Montserrat,"Arial Black",Arial,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.5 "Golos Text",system-ui,-apple-system,sans-serif;color:var(--k);background:var(--sand);min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:28px 18px 48px}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.top img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 18px rgba(227,6,19,.25);flex:none}
+h1{font:900 26px/1.15 var(--disp);letter-spacing:-.01em;margin:0}
+.top p{margin:4px 0 0;color:var(--g);font-size:15px}
+.card{background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 1px 0 var(--line)}
+h2{font:800 20px/1.25 var(--disp);margin:0 0 12px}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+ol li:first-child{border-top:0;padding-top:0}
+ol li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--k);color:var(--y);font:800 17px/34px var(--disp);text-align:center}
+b{font-weight:700}
+.ic{display:inline-flex;vertical-align:-6px;width:28px;height:28px;border-radius:7px;background:var(--sand);align-items:center;justify-content:center;margin:0 2px}
+.ic svg{width:18px;height:18px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--r);color:#fff;font:800 18px var(--disp);text-decoration:none;cursor:pointer;margin-top:4px}
+.btn.k{background:var(--k);color:#fff}
+.btn.o{background:#fff;color:var(--k);border:2px solid var(--k)}
+.note{font-size:14px;color:var(--g);margin:14px 0 0}
+.warn{background:#fff7ec;border:2px solid #c45f00}
+.pick{display:flex;gap:8px;margin:18px 0 10px}
+.pick button{flex:1;min-height:44px;border:2px solid var(--line);background:#fff;border-radius:11px;font:700 15px "Golos Text",sans-serif;color:var(--k)}
+.pick button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff}
+.url{display:block;margin-top:10px;padding:10px 12px;background:var(--sand);border-radius:10px;font-size:15px;word-break:break-all;user-select:all}
+[hidden]{display:none!important}
+footer{margin-top:22px;text-align:center;font-size:14px;color:var(--g)}
+footer a{color:var(--k)}
+</style></head>
+<body><main>
+<div class="top"><img src="icon-192.png" alt=""><div><h1>Такси Комфорт</h1><p>Лениногорск ⇄ Казань. Расписание и бронь в одно касание.</p></div></div>
+
+<section class="card" id="s-done" hidden><h2>Приложение уже установлено</h2><p style="margin:0 0 14px">Значок «Такси Комфорт» есть на экране телефона.</p><a class="btn" href="./">Открыть</a></section>
+
+<section class="card" id="s-ok" hidden><h2>Готово!</h2><p style="margin:0 0 14px">Значок «Такси Комфорт» появился на экране телефона. Открывайте его, как обычное приложение.</p><a class="btn o" href="./">Перейти на сайт</a></section>
+
+<section class="card" id="s-btn" hidden><h2>Установка в одно касание</h2><button class="btn" type="button" id="go">Установить приложение</button><p class="note">Телефон спросит подтверждение. Нажмите «Установить».</p></section>
+
+<section class="card warn" id="s-inapp" hidden><h2>Сначала откройте в браузере</h2><p style="margin:0 0 6px">Ссылка открылась внутри мессенджера, отсюда установить нельзя.</p>
+ <ol id="inapp-steps"></ol><button class="btn k" type="button" id="cp">Скопировать ссылку</button><span class="url" id="u"></span><p class="note" id="cpm" role="status"></p></section>
+
+<section class="card" id="s-ios" hidden><h2>Установка на iPhone</h2><ol>
+ <li><span>Нажмите <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> <b>«Поделиться»</b>: внизу экрана в Safari или справа в адресной строке. Если её не видно, нажмите <b>⋯</b>.</span></li>
+ <li><span>Пролистайте вниз и выберите <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f11" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>«На экран Домой»</b>.</span></li>
+ <li><span>Нажмите <b>«Добавить»</b> вверху справа. Значок появится на экране.</span></li></ol><p class="note">Открыли из Telegram и кнопки «На экран Домой» нет? Сначала нажмите значок компаса или «Открыть в Safari».</p></section>
+
+<section class="card" id="s-and" hidden><h2>Установка на Android</h2><ol>
+ <li><span>Нажмите <b>⋮</b> (три точки) вверху справа в браузере. В Яндекс Браузере — <b>⋮</b> рядом с адресной строкой или внизу.</span></li>
+ <li><span>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</span></li>
+ <li><span>Нажмите <b>«Установить»</b> или <b>«Добавить»</b>. Значок появится на экране.</span></li></ol><p class="note">Открыли из WhatsApp или Telegram и нужного пункта нет? Сначала нажмите <b>⋮</b> → «Открыть в Chrome».</p></section>
+
+<section class="card" id="s-pc" hidden><h2>Откройте ссылку на телефоне</h2><p style="margin:0">Приложение ставится на iPhone и Android. Отправьте себе эту ссылку и откройте её на телефоне:</p><span class="url">https://sha7mil7-byte.github.io/taksi-komfort/app.html</span></section>
+
+<div class="pick" id="pick" hidden><button type="button" data-os="ios">У меня iPhone</button><button type="button" data-os="and">У меня Android</button></div>
+
+<footer><a href="./">Открыть сайт без установки</a> · <a href="privacy.html">Правовая информация</a></footer>
+</main><script src="install.js?v=12"></script></body></html>
