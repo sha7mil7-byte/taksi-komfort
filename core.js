@@ -29,11 +29,11 @@ function month(ym, sel, min, max, mark) {
 }
 /* текст заявки → число мест: имя и телефон панель не читает и не хранит */
 function readRequest(t) {
-  t = String(t || '').replace(/\s+/g, ' '); const now = moscow().date, r = { dir: /Лениногорск → Казань/i.test(t) ? 0 : /Казань → Лениногорск/i.test(t) ? 1 : -1 };
+  const raw = String(t || '').replace(/\r/g, ''), line = re => re.test(raw); t = raw.replace(/\s+/g, ' '); const now = moscow().date, r = { dir: /Лениногорск → Казань/i.test(t) ? 0 : /Казань → Лениногорск/i.test(t) ? 1 : -1 };
   const a = new RegExp('(\\d{1,2}) (' + MON.join('|') + ')', 'i').exec(t), b = /(рейс|выехать в|на месте к) (\d\d:\d\d)/i.exec(t), n = /Человек: (\d{1,2})/i.exec(t), c = /Заявка ([A-Z2-9]{4})/.exec(t);
   if (a) { const m = MON.indexOf(a[2].toLowerCase()) + 1, y = +now.slice(0, 4), d = k => k + '-' + pad(m) + '-' + pad(+a[1]); r.date = d(y) >= now ? d(y) : d(y + 1); if (r.date > horizon(now) || parse(r.date).toISOString().slice(0, 10) !== r.date) r.date = ''; }
-  r.time = b && isTime(b[2]) ? b[2] : ''; r.flex = !!b && b[1].toLowerCase() !== 'рейс'; r.arr = !!b && /месте/i.test(b[1]); r.parcel = /Посылка/i.test(t); r.n = r.parcel ? 0 : n ? +n[1] : 0; r.code = c ? c[1] : '';
-  r.air = (/Аэропорт: (вылет|прилёт) в (\d\d:\d\d)/i.exec(t) || []).slice(1).join(' '); r.kid = /детское кресло/i.test(t); r.bag = /большой багаж/i.test(t); r.ok = r.dir >= 0 && !!r.date && !!r.time && (r.parcel || (r.n > 0 && r.n <= 20)); return r;
+  r.time = b && isTime(b[2]) ? b[2] : ''; r.flex = !!b && b[1].toLowerCase() !== 'рейс'; r.arr = !!b && /месте/i.test(b[1]); r.parcel = line(/^\s*Посылка\s*$/im); r.n = r.parcel ? 0 : n ? +n[1] : 0; r.code = c ? c[1] : '';
+  r.air = (/Аэропорт: (вылет|прилёт) в (\d\d:\d\d)/i.exec(t) || []).slice(1).join(' '); r.kid = line(/^\s*(Нужно )?детское кресло\s*$/im); r.bag = line(/^\s*Большой багаж\s*$/im); r.ok = r.dir >= 0 && !!r.date && !!r.time && (r.parcel || (r.n > 0 && r.n <= 20)); return r;
 }
 const dlabel = s => { const d = parse(s); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ', ' + WD[d.getUTCDay()]; };
 const pl = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
@@ -141,6 +141,8 @@ function cleanBk(s, x, admin) {
       if (!s.set.seatPick || !car) seats = [];
       const tk = takenSeats(list, size, o.busy); if (seats.some(v => tk.includes(v))) return bad('seat_taken');
     }
+  } else if (kind === 'flex' && !admin) {
+    if (x.date === now.date && mins(x.time) <= mins(now.time)) return bad('past');
   } else if (kind === 'parcel' && !admin) {
     const o = s.trips[x.date + '|' + x.dir + '|' + x.time] || {};
     if (o.off || !timesOf(s, x.date, x.dir).includes(x.time)) return bad('bad_trip');
@@ -253,8 +255,11 @@ async function openFile(name) {
   return l[0] === null || l[1] === null ? null : undefined;
 }
 async function api(method, name, token, body) {
-  let r; try { r = await fetch(`${GH.api}/repos/${GH.owner}/${GH.repo}/contents/${name}${method === 'GET' ? '?ref=' + GH.branch + '&t=' + Date.now() : ''}`, { method, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined }); } catch (e) { return { status: 0 }; }
-  let j = null; try { j = await r.json(); } catch (e) {} return { status: r.status, j };
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  let r; try { r = await fetch(`${GH.api}/repos/${GH.owner}/${GH.repo}/contents/${name}${method === 'GET' ? '?ref=' + GH.branch + '&t=' + Date.now() : ''}`, { method, cache: 'no-store', signal: c.signal, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined }); } catch (e) { clearTimeout(t); return { status: 0 }; }
+  let j = null; try { j = await r.json(); } catch (e) {} clearTimeout(t);
+  if (r.status === 403 && (r.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test((j && j.message) || ''))) return { status: 429, j };   // лимит запросов, а не права ключа
+  return { status: r.status, j };
 }
 const why = st => st === 0 ? 'network' : st === 401 ? 'key_dead' : st === 403 || st === 404 ? 'key_rights' : st === 429 ? 'too_often' : 'gh';
 async function readFile(name, token) { const r = await api('GET', name, token); if (r.status === 404) return { ok: true, sha: undefined, data: null }; if (r.status !== 200) return bad(why(r.status)); try { return { ok: true, sha: r.j.sha, data: JSON.parse(dec.decode(unb(r.j.content))) }; } catch (e) { return bad('gh'); } }
@@ -271,6 +276,7 @@ function wake(d) {
   for (const k of ['showCar', 'showFree']) s.set[k] = s.set[k] === true; s.set.hours = Math.max(1, Math.min(24, Math.floor(+s.set.hours) || 5)); for (const k of ['opName', 'opInn', 'opAddr', 'opOgrn', 'opHours', 'opPermit']) s.set[k] = txt(s.set[k], 160);
   const id = v => typeof v === 'string' && /^[a-z0-9-]{1,30}$/.test(v), int = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0));
   if (Array.isArray(d.cars)) s.cars = d.cars.filter(c => c && id(c.id) && Array.isArray(c.rows) && c.rows.length && c.rows.length < 7 && c.rows.every(v => Number.isInteger(v) && v >= 0 && v < 5)).slice(0, 60).map(c => ({ id: c.id, name: txt(c.name, 40), kind: txt(c.kind, 60), rows: c.rows, dark: !!c.dark, photo: id(c.photo) ? c.photo : '', on: c.on !== false, driver: '', phone: '' }));
+  { const seen = new Set(); for (const c of s.cars) { let k = 2; const base = c.id.slice(0, 26); while (seen.has(c.id)) c.id = base + '-' + k++; seen.add(c.id); } }   // одинаковые номера машин разводим
   if (d.avail && typeof d.avail === 'object') for (const k in d.avail) if (isDate(k) && Array.isArray(d.avail[k])) s.avail[k] = d.avail[k].filter(id);
   if (d.trips && typeof d.trips === 'object') for (const k in d.trips) { const m = k.split('|'), o = d.trips[k]; if (m.length !== 3 || !isDate(m[0]) || !/^[01]$/.test(m[1]) || !isTime(m[2]) || !o || typeof o !== 'object') continue; const n = {}; if (id(o.car)) n.car = o.car; for (const f of ['off', 'full', 'extra']) if (o[f]) n[f] = true; if (int(o.delay, 600)) n.delay = int(o.delay, 600); if (int(o.busy, 30)) n.busy = int(o.busy, 30); s.trips[k] = n; }
   return s;
@@ -279,12 +285,12 @@ const g = { base: null, at: 0, busy: null };
 const ops = () => LS.get('tk-gh-ops') || [];
 const drivers = () => LS.get('tk-gh-drivers') || {};
 const withDrivers = s => { const d = drivers(); for (const c of s.cars) if (d[c.id]) Object.assign(c, d[c.id]); return s; };
-function replay(data) { const s = wake(data), miss = []; for (const o of ops()) { const r = apply(s, o.a, JSON.parse(JSON.stringify(o.x)), ''); if (!r.ok) miss.push(r.reason); } return { s, miss }; }
+function replay(data, list) { const s = wake(data), miss = []; for (const o of (list || ops())) { const r = apply(s, o.a, JSON.parse(JSON.stringify(o.x)), ''); if (!r.ok) miss.push(r.reason); } return { s, miss }; }
 async function github(a, x) {
   x = x || {};
   if (a === 'pub' || a === 'book') {
-    let d = await openFile('data.json'); if (d) LS.set('tk-gh-last', d); if (d === undefined) d = LS.get('tk-gh-last');
-    const s = wake(d); if (a === 'pub') return pub(s);
+    let d = await openFile('data.json'); const stale = d === undefined; if (d) LS.set('tk-gh-last', d); if (stale) d = LS.get('tk-gh-last');
+    const s = wake(d); if (a === 'pub') return Object.assign(pub(s), { stale });
     const r = cleanBk(s, Object.assign({}, x, { anon: true }), false); return r.ok ? { ok: true, no: 0 } : r;       // только проверяем места; заявка никуда не отправляется и не хранится
   }
   let me = LS.get('tk-gh-me'); if (me && me.token && Date.now() - (me.at || 0) > 30 * 864e5) { if (me.at) { LS.set('tk-gh-me', null); me = null; } else LS.set('tk-gh-me', Object.assign(me, { at: Date.now() })); }
@@ -321,9 +327,12 @@ async function github(a, x) {
     if (g.busy) return g.busy;
     g.busy = (async () => {
       for (let i = 0; i < 4; i++) {
-        const sent = ops().length, r = await readFile('data.json', me.token); if (!r.ok) return r;
-        const { s, miss } = replay(r.data), out = strip(s), w = await writeFile('data.json', me.token, out, r.sha, 'Update trips');
-        if (w.status === 200 || w.status === 201) { LS.set('tk-gh-ops', ops().slice(sent)); g.base = out; g.at = Date.now(); g.off = false; LS.set('tk-gh-base', out); return { ok: true, skipped: miss.length }; }
+        const list = ops(), r = await readFile('data.json', me.token); if (!r.ok) return r;
+        const was = new Set(Array.isArray(r.data && r.data.done) ? r.data.done : []), todo = list.filter(o => !o.id || !was.has(o.id));      // правки, которые уже дошли (ответ потерялся), второй раз не применяем
+        if (!todo.length) { LS.set('tk-gh-ops', ops().slice(list.length)); g.base = r.data; g.at = Date.now(); g.off = false; return { ok: true, skipped: 0 }; }
+        const { s, miss } = replay(r.data, todo), out = strip(s); out.done = [...was].concat(todo.map(o => o.id).filter(Boolean)).slice(-300);
+        const w = await writeFile('data.json', me.token, out, r.sha, 'Update trips');
+        if (w.status === 200 || w.status === 201) { LS.set('tk-gh-ops', ops().slice(list.length)); g.base = out; g.at = Date.now(); g.off = false; LS.set('tk-gh-base', out); return { ok: true, skipped: miss.length }; }
         if (w.status !== 409 && w.status !== 422) return bad(why(w.status));
         await new Promise(z => setTimeout(z, 300 + Math.random() * 500));          // файл только что сохранили с другого телефона
       }
@@ -336,11 +345,11 @@ async function github(a, x) {
     const w = await writeFile('auth.json', me.token, Object.assign(await lock(me.login, x.pass, me.token), { ts: Date.now() }), au.sha, 'Update access'); return w.status === 200 ? { ok: true } : bad(why(w.status));
   }
   if (!MUT.has(a) || a === 'bk' || a === 'bkdel') return bad('bad_request');
-  const s = replay(g.base).s, y = JSON.parse(JSON.stringify(x)); if (a === 'car' && y.car && !y.car.id) { y.car.newId = 'c' + Date.now().toString(36); }
+  const s = replay(g.base).s, y = JSON.parse(JSON.stringify(x)); if (a === 'car' && y.car && !y.car.id) { y.car.newId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   const r = apply(s, a, JSON.parse(JSON.stringify(y)), ''); if (!r.ok) return r;
   if (a === 'car') { const d = drivers(), id = y.car.id || y.car.newId; d[id] = { driver: txt(y.car.driver, 40), phone: tel(y.car.phone).slice(0, 15) }; LS.set('tk-gh-drivers', d); delete y.car.driver; delete y.car.phone; }   // водители — только в этом телефоне
   let l = ops(); const last = l[l.length - 1];
-  if (last && last.a === 'trip' && a === 'trip' && last.x.key === y.key && !y.del && !last.x.del) { const sum = (last.x.busyAdd || 0) + (y.busyAdd || 0); Object.assign(last.x, y); if (sum) last.x.busyAdd = sum; else delete last.x.busyAdd; if (Object.keys(last.x).length === 1) l.pop(); } else l.push({ a, x: y });
+  if (!g.busy && last && last.a === 'trip' && a === 'trip' && last.x.key === y.key && !y.del && !last.x.del) { const sum = (last.x.busyAdd || 0) + (y.busyAdd || 0); Object.assign(last.x, y); if (sum) last.x.busyAdd = sum; else delete last.x.busyAdd; if (Object.keys(last.x).length === 1) l.pop(); } else l.push({ a, x: y, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) });
   LS.set('tk-gh-ops', l); return { ok: true };
 }
 async function call(a, data) {
@@ -351,6 +360,6 @@ async function call(a, data) {
     return await r.json();
   } catch (e) { return bad('network'); }
 }
-const ERR = { short12: 'Пароль — не короче 12 символов. Лучше три-четыре слова подряд.', key_form: 'Это не похоже на ключ GitHub. Он начинается с github_pat_.', key_dead: 'Ключ GitHub закончился или удалён. Создайте новый.', key_rights: 'У ключа нет доступа. Проверьте, что выбран репозиторий taksi-komfort-data и право Contents: Read and write.', gh: 'GitHub сейчас не сохранил. Правки не потеряны, попробуйте ещё раз.', network: 'Нет связи. Проверьте интернет и повторите.', denied: 'Неверный логин или пароль.', wait: 'Слишком много попыток. Подождите 5 минут.', auth: 'Нужно войти заново.', full: 'На этот рейс столько мест уже нет. Выберите другое время.', gone: 'Этот рейс уже ушёл. Выберите другое время.', seat_taken: 'Это место только что заняли. Выберите другое.', bad_trip: 'Этого рейса больше нет. Выберите другое время.', contact: 'Проверьте имя и телефон.', agree: 'Нужно согласие на обработку данных.', too_often: 'Слишком много заявок подряд. Позвоните нам.', bad_n: 'Проверьте, сколько человек едет.', bad_car: 'Проверьте название и места в машине.', bad_phone: 'Проверьте номер телефона.', bad_times: 'Проверьте время рейсов.', has_people: 'На рейсе есть люди. Сначала перенесите или удалите их.', short: 'Пароль — не короче 8 символов.', bad_login: 'Логин — от 3 букв или цифр, латиницей.', exists: 'Такой логин уже есть.', code: 'Неверный код установки.', demo: 'В показе это выключено. На настоящем сайте работает.', not_found: 'Запись уже удалена.', owner: 'Это может только владелец.', no_write: 'Сервер не может сохранить данные.' };
+const ERR = { short12: 'Пароль — не короче 12 символов. Лучше три-четыре слова подряд.', key_form: 'Это не похоже на ключ GitHub. Он начинается с github_pat_.', key_dead: 'Ключ GitHub закончился или удалён. Создайте новый.', key_rights: 'У ключа нет доступа. Проверьте, что выбран репозиторий taksi-komfort-data и право Contents: Read and write.', gh: 'GitHub сейчас не сохранил. Правки не потеряны, попробуйте ещё раз.', network: 'Нет связи. Проверьте интернет и повторите.', denied: 'Неверный логин или пароль.', wait: 'Слишком много попыток. Подождите 5 минут.', auth: 'Нужно войти заново.', full: 'На этот рейс столько мест уже нет. Выберите другое время.', gone: 'Этот рейс уже ушёл. Выберите другое время.', past: 'Это время сегодня уже прошло. Выберите другое время или завтрашний день.', seat_taken: 'Это место только что заняли. Выберите другое.', bad_trip: 'Этого рейса больше нет. Выберите другое время.', contact: 'Проверьте имя и телефон.', agree: 'Нужно согласие на обработку данных.', too_often: 'Слишком много заявок подряд. Позвоните нам.', bad_n: 'Проверьте, сколько человек едет.', bad_car: 'Проверьте название и места в машине.', bad_phone: 'Проверьте номер телефона.', bad_times: 'Проверьте время рейсов.', has_people: 'На рейсе есть люди. Сначала перенесите или удалите их.', short: 'Пароль — не короче 8 символов.', bad_login: 'Логин — от 3 букв или цифр, латиницей.', exists: 'Такой логин уже есть.', code: 'Неверный код установки.', demo: 'В показе это выключено. На настоящем сайте работает.', not_found: 'Запись уже удалена.', owner: 'Это может только владелец.', no_write: 'Сервер не может сохранить данные.' };
 window.TK = { month, horizon, readRequest, MONTHS, call, demo, DIRS, moscow, addDays, addMin, mins, dlabel, pl, esc, tel, nice, cap, takenSeats, parse, WD, MON, err: r => ERR[r && r.reason] || 'Не получилось. Попробуйте ещё раз.', resetDemo() { mem = null; try { localStorage.removeItem(DB); } catch (e) {} } };
 })();

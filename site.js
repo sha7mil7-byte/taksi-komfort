@@ -44,7 +44,7 @@ function renderBooking(){
   $('tmode').innerHTML=`<button type="button" data-tm="sched" aria-pressed="${S.tmode==='sched'}">По расписанию</button><button type="button" data-tm="flex" aria-pressed="${S.tmode==='flex'}">Своё время</button>`;
   const now=P.now.date,t1=addDays(now,1);if(!S.ym)S.ym=S.date.slice(0,7);
   $('days').innerHTML=`<div class="quick"><button type="button" data-cal="${now}" aria-pressed="${S.date===now}">Сегодня</button><button type="button" data-cal="${t1}" aria-pressed="${S.date===t1}">Завтра</button></div>`+month(S.ym,S.date,now,horizon(now));
-  $('tnote').hidden=S.tmode==='flex';
+  $('tnote').hidden=S.tmode==='flex'&&!P.stale;$('tnote').textContent=(P.stale?'Нет связи: расписание может быть неточным, места уточняйте по телефону. ':'')+'Время московское. Машину на рейс назначаем накануне. На трассе бывают задержки: водитель позвонит перед подачей.';
   if(S.tmode==='flex'){
     $('trips').innerHTML=`<div class="flex"><div class="seg" id="fkind"><button type="button" data-fk="dep" aria-pressed="${S.fkind==='dep'}">Хочу выехать в</button><button type="button" data-fk="arr" aria-pressed="${S.fkind==='arr'}">Надо быть на месте к</button></div>
     <div class="ftime"><input id="ftime" type="time" value="${S.ftime}" aria-label="Время"><div class="qt">${[['Рано утром','05:00'],['Утром','08:00'],['Днём','13:00'],['Вечером','18:00']].map(([l,v])=>`<button type="button" data-qt="${v}" aria-pressed="${S.ftime===v}">${l}</button>`).join('')}</div></div>
@@ -127,12 +127,12 @@ function contact(parcel){const c=S.c,v=id=>(c[id]||'').trim().replace(/\s+/g,' '
   return{cN:v('cN'),cF:v('cF'),cT:v('cT'),air,airK:c.airK,cAt:air?c.cAt:'',cP:p.length===11&&p[0]==='7'?TK.nice(p):'+'+p}}
 async function submit(btn){
   const flex=S.tmode==='flex',parcel=!flex&&S.mode==='parcel',ct=contact(parcel);if(!ct)return;
-  const x={kind:flex?'flex':parcel?'parcel':'trip',date:S.date,dir:S.dir,time:flex?S.ftime:S.time,fk:S.fkind,n:parcel?0:S.seats.length||S.n,seats:[...S.seats].sort((a,b)=>a-b),kid:!!$('fKid')?.checked,bag:!!$('fBag')?.checked,c:ct};
+  const x={kind:flex?'flex':parcel?'parcel':'trip',date:S.date,dir:S.dir,time:flex?S.ftime:S.time,fk:S.fkind,n:parcel?0:S.seats.length||S.n,seats:[...S.seats].sort((a,b)=>a-b),kid:!!($('fKid')&&$('fKid').checked),bag:!!($('fBag')&&$('fBag').checked),c:ct};
   btn.disabled=true;btn.textContent='Проверяем места…';const r=await call('book',x);                    // проверка мест по открытому расписанию; сама заявка с устройства не уходит
   if(!r.ok&&r.reason!=='network'){const m=err(r),was=S.time;if(['full','gone','seat_taken','bad_trip'].includes(r.reason)){await refresh();S.seats=[];ensureTime();S.ym=S.date.slice(0,7)}renderBooking();$('err').textContent=m+(S.time&&S.time!==was?' Сейчас выбрано '+S.time+'.':'');return}
   S.done=Object.assign(x,{code:code()});S.seats=[];S.mode='seat';renderBooking();$('book').scrollIntoView({block:'start',behavior:smooth()});
 }
-document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;renderBooking()}if(e.target.id==='air'){S.c.air=e.target.checked;renderPanel();if(S.c.air)$('cAt').focus()}});
+document.addEventListener('change',e=>{if(e.target.id==='ftime'&&e.target.value){S.ftime=e.target.value;S.done=null;renderPanel();document.querySelectorAll('.qt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qt===S.ftime))}if(e.target.id==='air'){S.c.air=e.target.checked;renderPanel();if(S.c.air)$('cAt').focus()}});
 document.addEventListener('input',e=>{const id=e.target.id;if(['cN','cF','cT','cAt','cP'].includes(id)){S.c[id]=e.target.value;if($('err'))$('err').textContent=''}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#book .seat');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&P&&!S.done&&await refresh())renderBooking()});

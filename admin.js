@@ -2,6 +2,10 @@
 if (top !== self && !(() => { try { return top.location.host === location.host; } catch (e) { return false; } })()) { document.body.textContent = ''; throw new Error('framed'); }        // панель нельзя встроить в чужую страницу
 const { call, month, horizon, readRequest, DIRS, moscow, addDays, addMin, mins, dlabel, pl, esc, tel, nice, cap, parse, WD, err } = TK;
 const $ = id => document.getElementById(id), app = $('app'), dlg = $('dlg');
+if (typeof dlg.showModal !== 'function') {                         // старые iPhone (до iOS 15.4): окно без встроенной поддержки
+  Object.defineProperty(dlg, 'open', { get: () => dlg.hasAttribute('open') });
+  dlg.showModal = () => dlg.setAttribute('open', ''); dlg.close = () => dlg.removeAttribute('open');
+}
 const S = { tab: 'trips', date: '', dir: 0, open: '', d: null, me: null, sheet: null, users: null };
 const ICON = { trips: '<path d="M4 6h16M4 12h16M4 18h10"/>', inbox: '<path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 3h4l1-3h5"/>', cars: '<path d="M3 16v-4l3-6h10l5 6v4zM3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>', set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
 const said = m => S.me.gh ? 'Готово. Осталось выложить на сайт' : m;
@@ -177,12 +181,12 @@ function okSheet(b) {
   sheet('Подтверждено', `${over > 0 ? `<p class="mut over">На рейсе не хватает мест: ${over}. Поставьте машину побольше или перенесите людей.</p>` : ''}<p class="mut">${esc(b.name || 'Пассажир')} в списке рейса. Сообщите ему:</p><textarea id="lt" rows="5" readonly style="margin-top:10px">${esc(x)}</textarea><div class="acts" style="margin-top:12px">${b.phone ? `<a class="b g" href="${esc(digitsLink(b.phone, x))}" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="b" href="tel:+${esc(tel(b.phone))}">Позвонить</a>` : ''}<button type="button" class="b" data-a="copy">Скопировать</button></div>`);
 }
 const LAY = [['1,3', '4 — седан'], ['1,2,3', '6 — два кресла во втором ряду'], ['1,3,3', '7 — минивэн'], ['2,3,3', '8 — минивэн, двое спереди'], ['2,3,3,3', '11 — большой минивэн'], ['2,3,3,4', '12 — микроавтобус']];
-const PH = [['', 'Без фото'], ['alphard', 'Alphard, белый'], ['carnival', 'Carnival, белый'], ['starex', 'Starex, чёрный'], ['ford', 'Ford, белый'], ['camry', 'Camry, белая']];
+const PH = [['', 'Без фото'], ['alphard', 'Alphard, белый'], ['carnival', 'Carnival, белый'], ['starex', 'Starex, чёрный'], ['ford', 'Ford, белый'], ['camry', 'Camry, белая'], ['trajet', 'Trajet, бежевый']];
 function carForm(id) {
   const c = id ? car(id) : { name: '', kind: '', rows: [1, 3, 3], driver: '', phone: '', on: true, photo: '', dark: false }, r = c.rows.join(','), lay = LAY.some(l => l[0] === r) ? LAY : LAY.concat([[r, cap(c) + ' — своя схема']]);
   sheet(id ? 'Машина' : 'Новая машина', `<form id="cf" data-id="${esc(id || '')}"><label for="c1">Название</label><input id="c1" value="${esc(c.name)}" placeholder="Например, Toyota Alphard" required><label for="c2">Места для пассажиров</label><select id="c2">${lay.map(l => `<option value="${l[0]}" ${l[0] === r ? 'selected' : ''}>${l[1]}</option>`).join('')}</select>
   <label for="c3">Водитель</label><input id="c3" value="${esc(c.driver)}"><label for="c4">Телефон водителя</label><input id="c4" type="tel" value="${esc(c.phone ? nice(c.phone) : '')}"><p class="mut">${S.me.gh ? 'Водитель хранится только в этом телефоне, на GitHub не уходит.' : 'Имя и телефон водителя видите только вы.'}</p>
-  <label for="c5">Описание на сайте</label><input id="c5" value="${esc(c.kind)}"><label for="c6">Фото на сайте</label><select id="c6">${PH.map(p => `<option value="${p[0]}" ${p[0] === c.photo ? 'selected' : ''}>${p[1]}</option>`).join('')}</select>
+  <label for="c5">Описание на сайте</label><input id="c5" value="${esc(c.kind)}"><label for="c6">Фото на сайте</label><select id="c6">${(PH.some(p => p[0] === (c.photo || '')) ? PH : PH.concat([[c.photo, c.photo]])).map(p => `<option value="${esc(p[0])}" ${p[0] === (c.photo || '') ? 'selected' : ''}>${esc(p[1])}</option>`).join('')}</select>
   <label class="sw" style="margin-top:10px"><span>На линии<small>Выключите, если машина в ремонте.</small></span><input type="checkbox" role="switch" id="c7" ${c.on ? 'checked' : ''}></label><p class="msg" id="bm" role="alert"></p><button class="b r full" type="submit">Сохранить</button>${id ? `<button type="button" class="b full" data-a="cardel" data-id="${esc(id)}" style="margin-top:8px">Удалить машину</button>` : ''}</form>`);
 }
 async function usersSheet() {

@@ -8,7 +8,12 @@
   let ask = null, os = ios ? 'ios' : android ? 'and' : '';
   const show = (...ids) => { for (const s of ['s-done', 's-ok', 's-btn', 's-inapp', 's-ios', 's-and', 's-pc']) $(s).hidden = !ids.includes(s); };
   function render() {
-    if (standalone) { const go = document.querySelector('#s-done a'); if (go) { location.replace(go.href); return; } return show('s-done'); }   // открыли со значка — сразу в приложение
+    if (standalone) {
+      // iPhone открывает значок прямо на этой странице — сразу ведём в приложение.
+      if (ios) { const go = document.querySelector('#s-done a'); if (go) { location.replace(go.href); return; } }
+      // Android: ссылку панели может перехватить пассажирское приложение — тогда показываем обычную инструкцию.
+      if (!(android && /admin/.test(location.pathname))) return show('s-done');
+    }
     if (ask) return show('s-btn');
     if (inApp && (ios || android)) {
       $('u').textContent = url;
